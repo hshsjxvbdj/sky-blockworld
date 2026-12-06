@@ -237,6 +237,36 @@
   .primary:active { transform: scale(.97); }
   .tiny { font-size: 11.5px; color: #6b93a8; margin: 10px 0 0; font-weight: 600; line-height: 1.5; }
 
+  /* ---------- 이용권 잠금 화면 ---------- */
+  .gate {
+    z-index: 24;
+    background: linear-gradient(160deg, rgba(96,182,224,.52) 0%, rgba(168,222,246,.6) 46%, rgba(214,240,255,.72) 100%);
+    -webkit-backdrop-filter: blur(9px) saturate(1.15);
+    backdrop-filter: blur(9px) saturate(1.15);
+  }
+  .gate-card {
+    width: 100%; max-width: 372px;
+    background: rgba(255,255,255,.86);
+    border: 2px solid rgba(255,255,255,.95);
+    border-radius: 26px;
+    padding: 24px 22px 20px;
+    text-align: center;
+    box-shadow: 0 26px 70px rgba(6,60,90,.34), inset 0 1px 0 rgba(255,255,255,.95);
+  }
+  .gate-card h1 { margin: 0 0 8px; font-size: 20px; letter-spacing: -0.7px; color: #0b3d5c; }
+  .gate-lead { margin: 0 0 12px; font-size: 12.5px; line-height: 1.65; font-weight: 700; color: #2f6d88; }
+  .gate-ticket { font-size: 42px; line-height: 1; margin-bottom: 8px; filter: drop-shadow(0 6px 12px rgba(10,80,120,.22)); }
+  .gate-lock {
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+    font-size: 11.5px; color: #37809c; font-weight: 800; margin: 0 0 10px;
+  }
+  .gate-link {
+    display: inline-block; margin-top: 12px; font-size: 12px; font-weight: 800;
+    color: #0e7490; text-decoration: none; border-bottom: 1px dashed #7dd3fc; padding-bottom: 1px;
+  }
+  body.locked #cross, body.locked #stick, body.locked #actions,
+  body.locked #hotbar, body.locked #hearts, body.locked #toast { display: none !important; }
+
   /* ---------- 로딩 ---------- */
   #loading { position: fixed; inset: 0; z-index: 30; display: flex; align-items: center; justify-content: center; background: linear-gradient(180deg,#6ec3ec,#cdeeff); padding: 20px; }
   #loading .box { text-align: center; }
@@ -353,7 +383,7 @@
 <div class="overlay" id="help">
   <div class="card">
     <h1>🧱 네모마을</h1>
-    <p class="sub">언덕·강·동물·네더포탈이 있는 블록 세상에서 놀아요!</p>
+    <p class="sub">끝없이 넓은 들판과 완만한 언덕, 강·동물·네더포탈이 있는 블록 세상!</p>
     <div class="cols">
       <div class="colbox">
         <h3>📱 휴대폰</h3>
@@ -384,7 +414,8 @@
       <div class="colbox">
         <h3>🌿 언덕 · 강 · 동물</h3>
         <ul>
-          <li>마을 밖에는 계단식 언덕과 작은 산이 있어요</li>
+          <li>마을 밖은 아주 넓은 들판과 완만한 언덕이에요</li>
+          <li>가장자리는 높은 산이 둘러싸서 떨어지지 않아요 🏔️</li>
           <li>반짝이는 물에 들어가면 천천히 헤엄쳐요 🏊</li>
           <li>풀밭에서 돼지 🐷 와 양 🐑 이 걸어다녀요</li>
           <li>나무 숲과 하늘블록도 곳곳에 있어요</li>
@@ -420,7 +451,21 @@
       </div>
     </div>
     <button class="cta" id="helpClose">알겠어, 시작!</button>
-    <p class="tiny">떨어져도 잠깐 뒤에 다시 올라와요 · 무료로 언제든 새 마을을 만들 수 있어요</p>
+    <p class="tiny">이용권 시간이 끝나면 새 코드를 넣어 다시 들어와요 · 무료로 언제든 새 마을을 만들 수 있어요</p>
+  </div>
+</div>
+
+<div class="overlay gate" id="gate">
+  <div class="gate-card">
+    <div class="gate-ticket">🎟️</div>
+    <h1>🎟️ 네모마을 입장하기</h1>
+    <p class="gate-lead">스머프 영어 퀘스트에서 받은 이용권 코드를 입력하면 이용할 수 있어요!</p>
+    <div class="gate-lock">🔒 이용권 코드가 있어야 문이 열려요</div>
+    <input id="gateInput" class="ticket-input" type="text" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="MC-20-ABCD-EFGH" maxlength="20">
+    <p class="tiny" id="gateMsg" style="min-height:18px;margin:8px 0 0"></p>
+    <button class="cta" id="gateGo">이용권으로 입장하기</button>
+    <a class="gate-link" href="https://roblox-smurf-quest.pages.dev/" target="_blank" rel="noopener">🎓 영어 퀘스트에서 코드 받으러 가기</a>
+    <p class="tiny">코드 1장은 한 번만 쓸 수 있어요. 남은 시간이 끝나면 다시 잠겨요.</p>
   </div>
 </div>
 
@@ -434,7 +479,7 @@
       <button class="ghost" id="ticketClose">닫기</button>
       <button class="primary" id="ticketGo">확인</button>
     </div>
-    <p class="tiny">코드가 없어도 네모마을은 그냥 놀 수 있어요 😊</p>
+    <p class="tiny">이용권 시간은 남은 시간에 더해져요 😊</p>
   </div>
 </div>
 
@@ -859,11 +904,12 @@
     return (t === WATER || t === LAVA) ? t : 0;
   }
 
-  var WORLD_R = 24;
+  var WORLD_R = 46;                // 중심에서 가장자리까지 (한 변 93칸)
+  var EDGE_LIMIT = WORLD_R - 4.5;  // 플레이어가 걸어갈 수 있는 마지막 자리
   var SEA = 8;
   var SPAWN = { x: 0.5, y: 11, z: 6.5 };
 
-  // ---------- 오버월드: 언덕 · 산 · 강 · 연못 ----------
+  // ---------- 오버월드: 넓은 들판 · 완만한 언덕 · 강 · 연못 · 가장자리 산맥 ----------
   function buildOverworld(seed) {
     var W = worlds.overworld = new Map();
     world = W;
@@ -871,49 +917,50 @@
     grassCols = [];
 
     var rnd = mulberry32(seed);
-    var heights = {};
+    var R = WORLD_R, N = R * 2 + 1;
+    var HH = new Int16Array(N * N);
+    function hid(x, z) { return (x + R) * N + (z + R); }
+    function hGet(x, z) {
+      if (x < -R || x > R || z < -R || z > R) return null;
+      return HH[hid(x, z)];
+    }
 
-    // 연못 (하나 고정 + 둘 랜덤)
+    // 연못 (하나 고정 + 셋 랜덤)
     var ponds = [{ x: 15, z: 10, r: 3 }];
-    for (var pg = 0; pg < 2; pg++) {
-      var ga = rnd() * Math.PI * 2, gr = 12 + rnd() * 6;
-      ponds.push({ x: Math.round(Math.cos(ga) * gr), z: Math.round(Math.sin(ga) * gr), r: 2 + Math.floor(rnd() * 2) });
+    for (var pg = 0; pg < 3; pg++) {
+      var ga = rnd() * Math.PI * 2, gr = 16 + rnd() * 20;
+      ponds.push({ x: Math.round(Math.cos(ga) * gr), z: Math.round(Math.sin(ga) * gr), r: 2 + Math.floor(rnd() * 3) });
     }
 
-    // 작은 산 봉우리 2곳
+    // 작은 산 봉우리 4곳
     var peaks = [];
-    for (var pk = 0; pk < 2; pk++) {
-      var pa = rnd() * Math.PI * 2, pr = 13 + rnd() * 6;
-      peaks.push({ x: Math.round(Math.cos(pa) * pr), z: Math.round(Math.sin(pa) * pr), add: 4 + Math.floor(rnd() * 5) });
+    for (var pk = 0; pk < 4; pk++) {
+      var pa = rnd() * Math.PI * 2, pr = 14 + rnd() * 19;
+      peaks.push({ x: Math.round(Math.cos(pa) * pr), z: Math.round(Math.sin(pa) * pr), add: 3 + Math.floor(rnd() * 4), sp: 80 + rnd() * 70 });
     }
 
-    for (var x = -WORLD_R; x <= WORLD_R; x++) {
-      for (var z = -WORLD_R; z <= WORLD_R; z++) {
-        var edgeNoise = (noise2(x * 0.3, z * 0.3, seed + 7) - 0.5) * 3.0;
-        var d = Math.sqrt(x * x + z * z) + edgeNoise;
-        if (d > WORLD_R) continue;
-
-        var rectD = Math.max(Math.abs(x), Math.abs(z));
-
-        var n1 = noise2(x * 0.085, z * 0.085, seed);
-        var n2 = noise2(x * 0.19, z * 0.19, seed + 3);
-        var n3 = noise2(x * 0.44, z * 0.44, seed + 9);
-        var basev = n1 * 0.58 + n2 * 0.28 + n3 * 0.14;
-        var h = 5 + Math.round(basev * 15);
+    // 1) 자연 높이 (넓고 완만한 들판 + 봉우리 + 강 + 연못 + 가장자리 산)
+    for (var x = -R; x <= R; x++) {
+      for (var z = -R; z <= R; z++) {
+        var n1 = noise2(x * 0.045, z * 0.045, seed);
+        var n2 = noise2(x * 0.12, z * 0.12, seed + 3);
+        var n3 = noise2(x * 0.31, z * 0.31, seed + 9);
+        var basev = n1 * 0.62 + n2 * 0.26 + n3 * 0.12;
+        var h = 6 + Math.round(basev * 9);
 
         for (var pi = 0; pi < peaks.length; pi++) {
           var pdx = x - peaks[pi].x, pdz = z - peaks[pi].z;
           var pd2 = pdx * pdx + pdz * pdz;
-          if (pd2 < 150) h += Math.round(peaks[pi].add * Math.exp(-pd2 / 46));
+          h += Math.round(peaks[pi].add * Math.exp(-pd2 / peaks[pi].sp));
         }
 
-        // 강: 노이즈 띠를 따라 낮게 파기
-        var rv = noise2(x * 0.052 + 40, z * 0.052 + 40, seed + 33);
-        var rvW = 0.058 + 0.03 * noise2(x * 0.16, z * 0.16, seed + 61);
+        // 강: 노이즈 띠를 따라 완만하게 파기
+        var rv = noise2(x * 0.036 + 40, z * 0.036 + 40, seed + 33);
+        var rvW = 0.045 + 0.022 * noise2(x * 0.11, z * 0.11, seed + 61);
         var rt = Math.abs(rv - 0.5);
         if (rt < rvW) {
           var rk = 1 - rt / rvW;
-          var rh = SEA - 1 - Math.round(rk * 1.7);
+          var rh = SEA - 1 - Math.round(rk * 1.4);
           if (rh < h) h = rh;
         }
 
@@ -922,80 +969,136 @@
           var qq = ponds[qi];
           var qdx = x - qq.x, qdz = z - qq.z;
           var qd = Math.sqrt(qdx * qdx + qdz * qdz);
-          if (qd < qq.r + 1.6) {
-            var qh = Math.round(SEA - 1 - Math.max(0, 1 - qd / (qq.r + 1.6)) * 2);
+          if (qd < qq.r + 1.8) {
+            var qh = Math.round(SEA - 1 - Math.max(0, 1 - qd / (qq.r + 1.8)) * 2.2);
             if (qh < h) h = qh;
           }
         }
 
+        // 가장자리 산맥: 맵 끝으로 갈수록 솟아오르는 완만한 벽 (낭떠러지 대신)
+        var edgeD = Math.max(Math.abs(x), Math.abs(z));
+        var et = smooth(clamp((edgeD - (R - 20)) / 17, 0, 1));
+        if (et > 0) {
+          var rn = noise2(x * 0.14, z * 0.14, seed + 81);
+          h += Math.round(et * (9 + rn * 7));
+        }
+
         if (h < 3) h = 3;
-        if (h > 20) h = 20;
-
-        // 주민 마을 평지
-        if (rectD <= 9) {
-          h = VTOP;
-        } else if (rectD < 15) {
-          var tt = smooth((rectD - 9) / 6);
-          h = Math.round(VTOP * (1 - tt) + h * tt);
-        }
-
-        // 네더포탈 마당
-        if (x >= 9 && x <= 17 && z >= -5 && z <= 3) h = VTOP;
-        if (x >= 8 && x <= 18 && z >= -6 && z <= 4) h = Math.max(h, VTOP - 1);
-
-        heights[x + ',' + z] = h;
-        var depth = 3 + Math.round((1 - Math.min(1, d / WORLD_R)) * 6);
-        var bottom = Math.max(0, h - depth);
-        var topType = (h <= SEA) ? DIRT : GRASS;
-
-        for (var y = bottom; y <= h; y++) {
-          var t;
-          if (y === h) t = topType;
-          else if (y >= h - 3) t = DIRT;
-          else t = STONE;
-          W.set(K(x, y, z), t);
-        }
-        if (h < SEA) {
-          for (var wy = h + 1; wy <= SEA; wy++) W.set(K(x, wy, z), WATER);
-        }
-        if (topType === GRASS && rectD > 10) grassCols.push([x, z, h]);
+        if (h > 30) h = 30;
+        HH[hid(x, z)] = h;
       }
     }
 
-    function heightAt(x, z) {
-      var v = heights[x + ',' + z];
-      return (v === undefined) ? null : v;
+    // 2) 이웃과 높이 차이가 1칸을 넘지 않게 깎기 → 수직 낭떠러지 없음
+    var NB = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+    for (var pass = 0; pass < 10; pass++) {
+      var cut = 0;
+      for (var cx = -R; cx <= R; cx++) {
+        for (var cz = -R; cz <= R; cz++) {
+          var ch = HH[hid(cx, cz)];
+          var m = 30;
+          for (var bi = 0; bi < 4; bi++) {
+            var nx = cx + NB[bi][0], nz = cz + NB[bi][1];
+            var nh = (nx < -R || nx > R || nz < -R || nz > R) ? ch : HH[hid(nx, nz)];
+            if (nh + 1 < m) m = nh + 1;
+          }
+          if (ch > m) { HH[hid(cx, cz)] = m; cut++; }
+        }
+      }
+      if (!cut) break;
+    }
+
+    // 3) 주민 마을 평지 · 네더포탈 마당
+    for (var vx = -R; vx <= R; vx++) {
+      for (var vz = -R; vz <= R; vz++) {
+        var vh = HH[hid(vx, vz)];
+        var rectD = Math.max(Math.abs(vx), Math.abs(vz));
+        if (rectD <= 9) vh = VTOP;
+        else if (rectD < 16) {
+          var tt = smooth((rectD - 9) / 7);
+          vh = Math.round(VTOP * (1 - tt) + vh * tt);
+        }
+        if (vx >= 9 && vx <= 17 && vz >= -5 && vz <= 3) vh = VTOP;
+        if (vx >= 8 && vx <= 18 && vz >= -6 && vz <= 4) vh = Math.max(vh, VTOP - 1);
+        HH[hid(vx, vz)] = vh;
+      }
+    }
+
+    // 4) 마을·포탈 마당 가장자리도 다시 완만하게 (안쪽 평지는 그대로)
+    for (var pass2 = 0; pass2 < 6; pass2++) {
+      var cut2 = 0;
+      for (var ex = -R; ex <= R; ex++) {
+        for (var ez = -R; ez <= R; ez++) {
+          var rectD2 = Math.max(Math.abs(ex), Math.abs(ez));
+          var inVillage = rectD2 <= 9;
+          var inYard = (ex >= 9 && ex <= 17 && ez >= -5 && ez <= 3);
+          if (inVillage || inYard) continue;
+          var eh = HH[hid(ex, ez)];
+          var mm = 30;
+          for (var b2 = 0; b2 < 4; b2++) {
+            var nx2 = ex + NB[b2][0], nz2 = ez + NB[b2][1];
+            var nh2 = (nx2 < -R || nx2 > R || nz2 < -R || nz2 > R) ? eh : HH[hid(nx2, nz2)];
+            if (nh2 + 1 < mm) mm = nh2 + 1;
+          }
+          if (eh > mm) { HH[hid(ex, ez)] = mm; cut2++; }
+        }
+      }
+      if (!cut2) break;
+    }
+
+    function heightAt(x, z) { return hGet(x, z); }
+
+    // 5) 지형 블록 만들기 (표면 위주로 가볍게)
+    for (var bx = -R; bx <= R; bx++) {
+      for (var bz = -R; bz <= R; bz++) {
+        var h3 = HH[hid(bx, bz)];
+        var dEdge = Math.max(Math.abs(bx), Math.abs(bz));
+        var bottom = Math.max(0, h3 - 3);
+        var topType = (h3 <= SEA) ? DIRT : GRASS;
+        for (var y = bottom; y <= h3; y++) {
+          var t;
+          if (y === h3) t = topType;
+          else if (y >= h3 - 2) t = DIRT;
+          else t = STONE;
+          W.set(K(bx, y, bz), t);
+        }
+        if (h3 < SEA) {
+          for (var wy = h3 + 1; wy <= SEA; wy++) W.set(K(bx, wy, bz), WATER);
+        }
+        if (topType === GRASS && dEdge > 10) grassCols.push([bx, bz, h3]);
+      }
     }
 
     // --- 하늘블록 결정 군집 ---
-    for (var ci = 0; ci < 9; ci++) {
-      var ang = rnd() * Math.PI * 2, rad = 11 + rnd() * 10;
-      var cx = Math.round(Math.cos(ang) * rad), cz = Math.round(Math.sin(ang) * rad);
-      var ch = heightAt(cx, cz);
-      if (ch === null || ch < SEA) continue;
+    for (var ci = 0; ci < 20; ci++) {
+      var ang = rnd() * Math.PI * 2, rad = 12 + rnd() * (R - 20);
+      var ccx0 = Math.round(Math.cos(ang) * rad), ccz0 = Math.round(Math.sin(ang) * rad);
+      var chh = heightAt(ccx0, ccz0);
+      if (chh === null || chh < SEA) continue;
       var spots = 2 + Math.floor(rnd() * 4);
       for (var s = 0; s < spots; s++) {
         var ox = Math.round((rnd() - 0.5) * 2.6), oz = Math.round((rnd() - 0.5) * 2.6);
-        var hh = heightAt(cx + ox, cz + oz);
+        var hh = heightAt(ccx0 + ox, ccz0 + oz);
         if (hh === null || hh < SEA) continue;
-        W.set(K(cx + ox, hh, cz + oz), CRYSTAL);
-        if (rnd() > 0.65) W.set(K(cx + ox, hh + 1, cz + oz), CRYSTAL);
+        W.set(K(ccx0 + ox, hh, ccz0 + oz), CRYSTAL);
+        if (rnd() > 0.65) W.set(K(ccx0 + ox, hh + 1, ccz0 + oz), CRYSTAL);
       }
     }
 
     // --- 나무 숲 ---
     var trees = [];
     var treeTries = 0;
-    while (trees.length < 13 && treeTries < 900 && grassCols.length) {
+    while (trees.length < 42 && treeTries < 5000 && grassCols.length) {
       treeTries++;
       var gc = grassCols[Math.floor(rnd() * grassCols.length)];
       var tx = gc[0], tz = gc[1], th = gc[2];
       if (Math.max(Math.abs(tx), Math.abs(tz)) <= 12) continue;
+      if (Math.max(Math.abs(tx), Math.abs(tz)) >= R - 8) continue;
       if (tx >= 8 && tx <= 18 && tz >= -6 && tz <= 4) continue;
       var flat = true;
-      for (var ex = -1; ex <= 1 && flat; ex++) {
-        for (var ez = -1; ez <= 1 && flat; ez++) {
-          var hh2 = heightAt(tx + ex, tz + ez);
+      for (var exx = -1; exx <= 1 && flat; exx++) {
+        for (var ezz = -1; ezz <= 1 && flat; ezz++) {
+          var hh2 = heightAt(tx + exx, tz + ezz);
           if (hh2 === null || Math.abs(hh2 - th) > 1) flat = false;
         }
       }
@@ -1026,24 +1129,24 @@
     }
 
     // --- 둥실 구름 ---
-    for (var k = 0; k < 8; k++) {
-      var ca = rnd() * Math.PI * 2, cd = 16 + rnd() * 22;
-      var ccx = Math.round(Math.cos(ca) * cd), ccz = Math.round(Math.sin(ca) * cd);
-      var ccy = 30 + Math.floor(rnd() * 8);
+    for (var k = 0; k < 22; k++) {
+      var ca = rnd() * Math.PI * 2, cd = 18 + rnd() * (R - 6);
+      var clx = Math.round(Math.cos(ca) * cd), clz = Math.round(Math.sin(ca) * cd);
+      var cly = 34 + Math.floor(rnd() * 9);
       var nCloud = 2 + Math.floor(rnd() * 4);
       for (var q = 0; q < nCloud; q++) {
-        var qx = ccx + Math.round((rnd() - 0.5) * 4);
-        var qz = ccz + Math.round((rnd() - 0.5) * 4);
-        W.set(K(qx, ccy, qz), CLOUD);
-        if (rnd() > 0.6) W.set(K(qx, ccy + 1, qz), CLOUD);
+        var qx = clx + Math.round((rnd() - 0.5) * 4);
+        var qz = clz + Math.round((rnd() - 0.5) * 4);
+        W.set(K(qx, cly, qz), CLOUD);
+        if (rnd() > 0.6) W.set(K(qx, cly + 1, qz), CLOUD);
       }
     }
 
     // --- 작은 하늘 섬 ---
-    for (var ii = 0; ii < 3; ii++) {
-      var ia = rnd() * Math.PI * 2, ir = 13 + rnd() * 8;
+    for (var ii = 0; ii < 6; ii++) {
+      var ia = rnd() * Math.PI * 2, ir = 13 + rnd() * (R - 18);
       var icx = Math.round(Math.cos(ia) * ir), icz = Math.round(Math.sin(ia) * ir);
-      var icy = 16 + Math.floor(rnd() * 5);
+      var icy = 17 + Math.floor(rnd() * 6);
       for (var ix = -2; ix <= 2; ix++) {
         for (var iz = -2; iz <= 2; iz++) {
           var dd = Math.sqrt(ix * ix + iz * iz);
@@ -1265,7 +1368,6 @@
       doorCells.add(K(d.x, d.y, d.z));
       doorCells.add(K(d.x, d.y + 1, d.z));
     }
-    dirty = true;
   }
 
   function doorAt(x, y, z) {
@@ -1547,9 +1649,10 @@
     if (!scene) return;
     var picks = [];
     var guard = 0;
-    while (picks.length < 5 && guard++ < 500 && grassCols.length) {
+    while (picks.length < 9 && guard++ < 900 && grassCols.length) {
       var gc = grassCols[Math.floor(Math.random() * grassCols.length)];
       if (Math.max(Math.abs(gc[0]), Math.abs(gc[1])) < 12) continue;
+      if (Math.max(Math.abs(gc[0]), Math.abs(gc[1])) > WORLD_R - 10) continue;
       var ax = gc[0] + 0.5, az = gc[1] + 0.5;
       var ok = true;
       for (var pj = 0; pj < picks.length; pj++) {
@@ -1717,7 +1820,6 @@
   var started = false;
   var renderer, scene, camera, clock;
   var meshPool = {};       // key -> THREE.Mesh
-  var geoCache = {};       // key -> {pos:[], nor:[], uv:[], col:[]}
   var dirty = true;
 
   var p = { x: 0.5, y: 15, z: 0.5 };   // 발 위치
@@ -1798,53 +1900,109 @@
     { n: [0, 0, -1], v: [[0, 0, 0], [0, 1, 0], [1, 1, 0], [1, 0, 0]], uv: [[0, 1], [0, 0], [1, 0], [1, 1]], shade: 0.80 }
   ];
 
-  function bucket(key) {
-    if (!geoCache[key]) geoCache[key] = { pos: [], nor: [], uv: [], col: [], idx: [] };
-    return geoCache[key];
+  // ---------- 청크 단위 메쉬 (넓은 지도에서도 빠르게) ----------
+  var CHUNK = 31;                  // 93칸 지도 = 3x3 청크
+  var chunkIndex = new Map();      // "cx,cz" -> Set(블록키)
+  var dirtyChunks = new Set();
+
+  function chunkOf(bx, bz) {
+    return Math.floor((bx + WORLD_R) / CHUNK) + ',' + Math.floor((bz + WORLD_R) / CHUNK);
   }
 
-  function rebuildWorld() {
-    geoCache = {};
+  function parseBlockKey(k) {
+    var i1 = k.indexOf(','), i2 = k.indexOf(',', i1 + 1);
+    return [+k.slice(0, i1), +k.slice(i1 + 1, i2), +k.slice(i2 + 1)];
+  }
 
-    world.forEach(function (type, k) {
-      var parts = k.split(',');
-      var bx = +parts[0], by = +parts[1], bz = +parts[2];
-      var block = BLOCK_BY_ID[type];
-      if (!block) return;
-
-      // 블록마다 아주 살짝 다른 밝기 → 자연스러운 질감
-      var vary = 0.95 + (hash2(bx * 7 + by * 13, bz * 17 + by * 5, 99) * 0.1);
-
-      for (var f = 0; f < 6; f++) {
-        var face = FACES[f];
-        if (solid(bx + face.n[0], by + face.n[1], bz + face.n[2])) continue;
-        var kind = (f === 2) ? 'top' : (f === 3 ? 'bottom' : 'side');
-        var b = bucket(type + '|' + kind);
-        var base = b.pos.length / 3;
-        var sh = face.shade * vary;
-
-        for (var vi = 0; vi < 4; vi++) {
-          var vv = face.v[vi];
-          b.pos.push(bx + vv[0], by + vv[1], bz + vv[2]);
-          b.nor.push(face.n[0], face.n[1], face.n[2]);
-          b.uv.push(face.uv[vi][0], face.uv[vi][1]);
-          b.col.push(sh, sh, sh);
-        }
-        b.idx.push(base, base + 1, base + 2, base, base + 2, base + 3);
-      }
+  function indexWorld() {
+    chunkIndex = new Map();
+    world.forEach(function (t, k) {
+      var pp = parseBlockKey(k);
+      var ck = chunkOf(pp[0], pp[2]);
+      var s = chunkIndex.get(ck);
+      if (!s) { s = new Set(); chunkIndex.set(ck, s); }
+      s.add(k);
     });
+  }
 
-    // 기존 메쉬 정리 후 새로 생성
-    Object.keys(meshPool).forEach(function (key) {
-      if (!geoCache[key]) {
-        var m = meshPool[key];
+  function markDirtyAt(bx, bz) {
+    var cx = Math.floor((bx + WORLD_R) / CHUNK), cz = Math.floor((bz + WORLD_R) / CHUNK);
+    var lx = bx + WORLD_R - cx * CHUNK, lz = bz + WORLD_R - cz * CHUNK;
+    dirtyChunks.add(cx + ',' + cz);
+    if (lx === 0) dirtyChunks.add((cx - 1) + ',' + cz);
+    else if (lx === CHUNK - 1) dirtyChunks.add((cx + 1) + ',' + cz);
+    if (lz === 0) dirtyChunks.add(cx + ',' + (cz - 1));
+    else if (lz === CHUNK - 1) dirtyChunks.add(cx + ',' + (cz + 1));
+  }
+
+  function noteBlockSet(k) {
+    var pp = parseBlockKey(k), ck = chunkOf(pp[0], pp[2]);
+    var s = chunkIndex.get(ck);
+    if (!s) { s = new Set(); chunkIndex.set(ck, s); }
+    s.add(k);
+    markDirtyAt(pp[0], pp[2]);
+  }
+
+  function noteBlockRemoved(k) {
+    var pp = parseBlockKey(k), ck = chunkOf(pp[0], pp[2]);
+    var s = chunkIndex.get(ck);
+    if (s) s.delete(k);
+    markDirtyAt(pp[0], pp[2]);
+  }
+
+  function appendBlockFaces(type, bx, by, bz, buckets) {
+    var block = BLOCK_BY_ID[type];
+    if (!block) return;
+
+    // 블록마다 아주 살짝 다른 밝기 → 자연스러운 질감
+    var vary = 0.95 + (hash2(bx * 7 + by * 13, bz * 17 + by * 5, 99) * 0.1);
+
+    for (var f = 0; f < 6; f++) {
+      var face = FACES[f];
+      if (solid(bx + face.n[0], by + face.n[1], bz + face.n[2])) continue;
+      var kind = (f === 2) ? 'top' : (f === 3 ? 'bottom' : 'side');
+      var bk = type + '|' + kind;
+      var b = buckets[bk];
+      if (!b) { b = buckets[bk] = { pos: [], nor: [], uv: [], col: [], idx: [] }; }
+      var base = b.pos.length / 3;
+      var sh = face.shade * vary;
+
+      for (var vi = 0; vi < 4; vi++) {
+        var vv = face.v[vi];
+        b.pos.push(bx + vv[0], by + vv[1], bz + vv[2]);
+        b.nor.push(face.n[0], face.n[1], face.n[2]);
+        b.uv.push(face.uv[vi][0], face.uv[vi][1]);
+        b.col.push(sh, sh, sh);
+      }
+      b.idx.push(base, base + 1, base + 2, base, base + 2, base + 3);
+    }
+  }
+
+  function rebuildChunk(ck) {
+    var set = chunkIndex.get(ck);
+    var buckets = {};
+    if (set) {
+      set.forEach(function (k) {
+        var type = world.get(k);
+        if (type === undefined) return;
+        var pp = parseBlockKey(k);
+        appendBlockFaces(type, pp[0], pp[1], pp[2], buckets);
+      });
+    }
+
+    var prefix = ck + '|';
+    Object.keys(meshPool).forEach(function (mk) {
+      if (mk.lastIndexOf(prefix, 0) !== 0) return;
+      var sub = mk.slice(prefix.length);
+      if (!buckets[sub]) {
+        var m = meshPool[mk];
         if (m) { scene.remove(m); if (m.geometry) m.geometry.dispose(); }
-        delete meshPool[key];
+        delete meshPool[mk];
       }
     });
 
-    Object.keys(geoCache).forEach(function (key) {
-      var b = geoCache[key];
+    Object.keys(buckets).forEach(function (sub) {
+      var b = buckets[sub];
       var geo = new THREE.BufferGeometry();
       geo.setAttribute('position', new THREE.Float32BufferAttribute(b.pos, 3));
       geo.setAttribute('normal', new THREE.Float32BufferAttribute(b.nor, 3));
@@ -1853,15 +2011,16 @@
       geo.setIndex(b.idx);
       geo.computeBoundingSphere();
 
-      var parts = key.split('|');
+      var parts = sub.split('|');
       var block = BLOCK_BY_ID[+parts[0]];
       var kind = parts[1];
-      var mesh = meshPool[key];
+      var mk = prefix + sub;
+      var mesh = meshPool[mk];
       if (!mesh) {
         mesh = new THREE.Mesh(geo, materialFor(block, kind));
         mesh.frustumCulled = true;
         scene.add(mesh);
-        meshPool[key] = mesh;
+        meshPool[mk] = mesh;
       } else {
         var old = mesh.geometry;
         mesh.geometry = geo;
@@ -1869,7 +2028,23 @@
         mesh.material = materialFor(block, kind);
       }
     });
+  }
 
+  function flushDirtyChunks() {
+    if (!dirtyChunks.size) return;
+    dirtyChunks.forEach(function (ck) { rebuildChunk(ck); });
+    dirtyChunks.clear();
+  }
+
+  function rebuildWorld() {
+    indexWorld();
+    Object.keys(meshPool).forEach(function (mk) {
+      var m = meshPool[mk];
+      if (m) { scene.remove(m); if (m.geometry) m.geometry.dispose(); }
+    });
+    meshPool = {};
+    dirtyChunks.clear();
+    chunkIndex.forEach(function (set, ck) { rebuildChunk(ck); });
     dirty = false;
   }
 
@@ -2129,8 +2304,8 @@
     if (!world.has(k)) return { ok: false, reason: 'empty' };
     var type = world.get(k);
     world.delete(k);
+    noteBlockRemoved(k);
     changes++;
-    dirty = true;
     spawnBreakFX(hit.x, hit.y, hit.z, type);
     heldSwing = 1;
     if (mode === 'survival') addInv(type, 1);
@@ -2151,11 +2326,11 @@
     var hit = raycast(6);
     if (!hit) return { ok: false, reason: 'no-target' };
     var bx = hit.x + hit.nx, by = hit.y + hit.ny, bz = hit.z + hit.nz;
-    if (Math.abs(bx) > 48 || Math.abs(bz) > 48 || by < 0 || by > 40) return { ok: false, reason: 'bounds' };
+    if (Math.abs(bx) > WORLD_R - 1 || Math.abs(bz) > WORLD_R - 1 || by < 0 || by > 46) return { ok: false, reason: 'bounds' };
     var existing = world.get(K(bx, by, bz));
     if (existing !== undefined && !NONSOLID[existing]) return { ok: false, reason: 'occupied' };
     if (blockHitsPlayer(bx, by, bz)) return { ok: false, reason: 'player' };
-    if (world.size > 26000) return { ok: false, reason: 'full' };
+    if (world.size > 90000) return { ok: false, reason: 'full' };
     var id = HOTBAR[selected];
     if (mode === 'survival' && invCount(id) <= 0) {
       toast('재료가 없어요! 블록을 부수어 모아요 ⛏️');
@@ -2171,9 +2346,10 @@
       flashButton('abPlace');
       return { ok: true, door: true, x: bx, y: by, z: bz, blocks: world.size };
     }
-    world.set(K(bx, by, bz), id);
+    var placeKey = K(bx, by, bz);
+    world.set(placeKey, id);
+    noteBlockSet(placeKey);
     changes++;
-    dirty = true;
     heldSwing = 1;
     if (mode === 'survival') addInv(id, -1);
     flashButton('abPlace');
@@ -2204,6 +2380,14 @@
   var lastTime = 0, fpsAcc = 0, fpsFrames = 0, fps = 60;
 
   function update(dt) {
+    // 이용권 잠금 중에는 아무 조작도 받지 않아요
+    if (gateLocked) {
+      keys = {};
+      input.fwd = 0; input.side = 0; input.jump = false; input.sprint = false;
+      input.breakHeld = false; input.placeHeld = false; input.down = false;
+      jumpBuf = 0;
+    }
+
     // 시점
     camera.rotation.order = 'YXZ';
     camera.rotation.set(pitch, yaw, 0);
@@ -2235,6 +2419,11 @@
         stepAxis('z', (vz * dt) / steps);
       }
     }
+
+    // 가장자리 산 너머로는 나가지 않게 (낙떠러지 없음)
+    var lim = (dim === 'nether') ? 16.5 : (WORLD_R - 4.5);
+    if (p.x > lim) p.x = lim; else if (p.x < -lim) p.x = -lim;
+    if (p.z > lim) p.z = lim; else if (p.z < -lim) p.z = -lim;
 
     if (flying) {
       var vdir = 0;
@@ -2296,6 +2485,7 @@
     if (input.placeHeld && placeTimer > 0.26) { placeTimer = 0; doPlace(); }
 
     if (dirty) rebuildWorld();
+    else flushDirtyChunks();
 
     camera.position.set(p.x, p.y + EYE, p.z);
 
@@ -2310,7 +2500,7 @@
     if (ticketTick > 0.5) { ticketTick = 0; updateTicketUI(); }
 
     if (portalLock > 0) portalLock -= dt;
-    if (portalLock <= 0 && touchingPortal()) switchDim(otherDim(dim));
+    if (!gateLocked && portalLock <= 0 && touchingPortal()) switchDim(otherDim(dim));
   }
   var lastTintOn = false;
   var nowS = 0;
@@ -2463,6 +2653,8 @@
   var TICKET_END_KEY = 'nemomaeul_ticket_end_v1';
   var TICKET_MINS = [5, 10, 15, 20, 25, 30, 45, 60];
   var ticketEnd = 0, ticketTick = 0;
+  var gateLocked = true;
+  var helpShownOnce = false;
 
   function ticketHash(minutes, rand4) {
     var input = String(minutes) + ':' + String(rand4).toUpperCase() + ':' + 'BLOCKCRAFT_2026_KIDS';
@@ -2507,6 +2699,7 @@
         ticketEnd = 0;
         try { localStorage.removeItem(TICKET_END_KEY); } catch (e) {}
         toast('⏳ 이용권 시간이 끝났어요!');
+        if (started) gateShow('timeup');
       }
       bar.style.display = 'none';
       return;
@@ -2515,6 +2708,55 @@
     var s = Math.ceil(ms / 1000);
     var mm = Math.floor(s / 60), ss = s % 60;
     left.textContent = (mm < 10 ? '0' : '') + mm + ':' + (ss < 10 ? '0' : '') + ss;
+  }
+
+  // ---------- 잠금 화면 (이용권 코드 게이트) ----------
+  function gateShow(reason) {
+    gateLocked = true;
+    document.body.classList.add('locked');
+    var msg = $('gateMsg');
+    if (msg) {
+      if (reason === 'timeup') {
+        msg.textContent = '⏳ 이용권 시간이 끝났어요. 새 코드를 넣어 주세요!';
+        msg.style.color = '#b91c1c';
+      } else {
+        msg.textContent = '';
+        msg.style.color = '#6b93a8';
+      }
+    }
+    var gi = $('gateInput');
+    if (gi) gi.value = '';
+    show($('ticket'), false);
+    show($('help'), false);
+    show($('confirm'), false);
+    show($('gate'), true);
+    try { if (document.pointerLockElement) document.exitPointerLock(); } catch (e) {}
+    keys = {};
+    input.fwd = 0; input.side = 0; input.jump = false; input.sprint = false;
+    input.breakHeld = false; input.placeHeld = false; input.down = false;
+    if (gi) setTimeout(function () { try { gi.focus(); } catch (e) {} }, 120);
+  }
+
+  function gateHide() {
+    gateLocked = false;
+    document.body.classList.remove('locked');
+    show($('gate'), false);
+  }
+
+  function gateSubmit() {
+    var inputEl = $('gateInput'), msg = $('gateMsg');
+    var res = ticketCheck(inputEl ? inputEl.value : '');
+    if (!res.ok) {
+      if (msg) { msg.textContent = '⚠️ ' + res.msg; msg.style.color = '#b91c1c'; }
+      if (inputEl) { inputEl.value = ''; setTimeout(function () { try { inputEl.focus(); } catch (e) {} }, 40); }
+      if (navigator.vibrate) { try { navigator.vibrate(28); } catch (e) {} }
+      return;
+    }
+    ticketMarkUsed(res.code);
+    ticketStart(res.minutes);
+    gateHide();
+    toast('🎟️ ' + res.minutes + '분 이용권이 켜졌어요!');
+    if (!helpShownOnce) { helpShownOnce = true; show($('help'), true); }
   }
 
   function ticketStart(minutes) {
@@ -2535,6 +2777,7 @@
     }
     ticketMarkUsed(res.code);
     ticketStart(res.minutes);
+    if (gateLocked) { gateHide(); }
     if (msg) { msg.textContent = '✅ ' + res.minutes + '분 이용권이 켜졌어요!'; msg.style.color = '#15803d'; }
     if (input) input.value = '';
     toast('🎟️ ' + res.minutes + '분 놀이 시간 시작!');
@@ -2609,6 +2852,14 @@
     });
     $('ticketClose').addEventListener('click', function () { show($('ticket'), false); });
     $('ticketGo').addEventListener('click', ticketSubmit);
+    $('gateGo').addEventListener('click', gateSubmit);
+    var gInput = $('gateInput');
+    if (gInput) {
+      gInput.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') { e.preventDefault(); gateSubmit(); }
+      });
+      gInput.addEventListener('input', function () { gInput.value = gInput.value.toUpperCase(); });
+    }
     var tInput = $('ticketInput');
     if (tInput) {
       tInput.addEventListener('keydown', function (e) {
@@ -2782,6 +3033,7 @@
 
   function setupKeys() {
     window.addEventListener('keydown', function (e) {
+      if (gateLocked) return;
       keys[e.code] = true;
       if (e.code === 'Space') { e.preventDefault(); jumpBuf = 0.18; tapJump(); }
       if (e.code === 'KeyF') setFlying(!flying);
@@ -2846,7 +3098,7 @@
     renderer.setSize(window.innerWidth, window.innerHeight, false);
 
     scene = new THREE.Scene();
-    scene.fog = new THREE.Fog(0xcdeeff, 42, 105);
+    scene.fog = new THREE.Fog(0xcdeeff, 70, 170);
 
     camera = new THREE.PerspectiveCamera(72, window.innerWidth / window.innerHeight, 0.05, 220);
     camera.rotation.order = 'YXZ';
@@ -2887,7 +3139,13 @@
     ticketRestore();
 
     show($('loading'), false);
-    show($('help'), true);
+    if (ticketEnd > Date.now()) {
+      gateHide();
+      show($('help'), true);
+      helpShownOnce = true;
+    } else {
+      gateShow();
+    }
 
     requestAnimationFrame(loop);
 
@@ -2979,6 +3237,9 @@
       },
       ticketCheck: ticketCheck,
       ticketSubmit: ticketSubmit,
+      gateState: function () { return { locked: gateLocked, left: Math.max(0, ticketEnd - Date.now()), helpOver: !$('help').classList.contains('hidden'), gateOver: !$('gate').classList.contains('hidden') }; },
+      gateSubmitCode: function (c) { var gi = $('gateInput'); if (gi) gi.value = String(c || ''); gateSubmit(); return { locked: gateLocked, left: Math.max(0, ticketEnd - Date.now()), gateOver: !$('gate').classList.contains('hidden') }; },
+      chunkInfo: function () { return { chunks: chunkIndex.size, dirty: dirtyChunks.size, meshes: Object.keys(meshPool).length, blocks: world.size }; },
       ticketState: function () { return { end: ticketEnd, left: Math.max(0, ticketEnd - Date.now()) }; },
       ticketBarText: function () { var b = $('ticketBar'); return b ? b.innerText : null; },
       animalList: function () {
