@@ -63,42 +63,76 @@
   .pill:hover { background: #fff; }
   .pill:active { transform: scale(.94); background: #d8f2ff; }
 
-  /* ---------- 핫바 ---------- */
-  #hotbar {
+  /* ---------- 하단 HUD (핫바 · 하트 · 허기) ---------- */
+  #hud {
     position: fixed; z-index: 5; left: 50%; transform: translateX(-50%);
-    bottom: calc(10px + env(safe-area-inset-bottom));
-    display: flex; gap: 6px; padding: 7px;
-    border-radius: 20px;
-    background: rgba(255,255,255,.72);
-    border: 1.5px solid rgba(255,255,255,.92);
-    box-shadow: 0 10px 26px rgba(8,70,110,.22);
-    -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+    bottom: calc(9px + env(safe-area-inset-bottom));
+    display: flex; flex-direction: column; align-items: center; gap: 4px;
+    max-width: calc(100vw - 10px); pointer-events: none;
   }
-  body.touch #hotbar {
-    bottom: auto; top: calc(60px + env(safe-area-inset-top));
-    padding: 5px; gap: 3px; border-radius: 16px;
+  #hud > * { pointer-events: auto; }
+  #statusRow {
+    display: flex; justify-content: space-between; align-items: flex-end; gap: 10px;
+    width: 100%; padding: 0 2px; pointer-events: none !important;
+  }
+  #hearts, #hunger {
+    display: flex; gap: 0; line-height: 1; pointer-events: none;
+    filter: drop-shadow(0 1px 2px rgba(0,25,45,.7));
+  }
+  #hearts span, #hunger span {
+    display: inline-block; width: 15px; text-align: center; font-size: 14.5px;
+    transition: opacity .15s ease;
+  }
+  #hearts span.off, #hunger span.off { opacity: .26; filter: grayscale(1); }
+  body.touch #hearts span, body.touch #hunger span { width: 12px; font-size: 12px; }
+  #hotbarRow { display: flex; align-items: center; gap: 3px; }
+  #hotbar {
+    display: flex; gap: 3px; padding: 4px;
+    border-radius: 9px;
+    background: linear-gradient(180deg, rgba(74,78,88,.82), rgba(40,43,50,.86));
+    border: 2px solid #9ca3af;
+    box-shadow: 0 8px 22px rgba(0,20,40,.38), inset 0 0 0 1px rgba(0,0,0,.55);
   }
   .slot {
-    width: 47px; height: 47px; border: 2px solid transparent; border-radius: 14px;
-    background: rgba(255,255,255,.45);
-    display: flex; flex-direction: column; align-items: center; justify-content: center;
-    font: inherit; color: #155e7d; cursor: pointer; padding: 0;
-    transition: transform .14s ease, background .15s ease, border-color .15s ease;
-    line-height: 1;
+    position: relative; width: 45px; height: 45px;
+    border: 2px solid #6b7280; border-radius: 5px;
+    background: rgba(24,27,33,.55);
+    display: flex; align-items: center; justify-content: center;
+    font: inherit; color: #fff; cursor: pointer; padding: 0; line-height: 1;
+    transition: transform .1s ease, border-color .12s ease, background .12s ease;
   }
-  body.touch .slot { width: 33px; height: 33px; border-radius: 10px; }
-  #hotbar { max-width: calc(100vw - 16px); }
-  body.touch #hotbar { max-width: calc(100vw - 12px); overflow-x: auto; -webkit-overflow-scrolling: touch; }
-  .slot .emo { font-size: 19px; }
-  body.touch .slot .emo { font-size: 16px; }
-  .slot .nm { font-size: 8.5px; font-weight: 800; margin-top: 2px; opacity: .8; letter-spacing: -0.4px; }
-  body.touch .slot .nm { display: none; }
+  .slot .emo { font-size: 21px; filter: drop-shadow(0 1px 1px rgba(0,0,0,.45)); }
   .slot.on {
-    border-color: #38bdf8; background: #e3f6ff;
-    transform: translateY(-3px);
-    box-shadow: 0 0 0 2px rgba(56,189,248,.35), 0 6px 14px rgba(14,116,144,.25);
+    border-color: #ffffff; background: rgba(120,190,235,.35);
+    transform: translateY(-2px);
+    box-shadow: 0 0 0 2px rgba(255,255,255,.5), 0 4px 10px rgba(0,0,0,.35);
   }
-  body.touch .slot.on { transform: translateY(-2px); }
+  .slot.empty { opacity: .45; }
+  .pageBtn {
+    width: 22px; height: 45px; padding: 0; border: none; border-radius: 6px;
+    background: rgba(40,43,50,.6); color: #e5f6ff; font: inherit; font-size: 17px; font-weight: 900;
+    cursor: pointer; line-height: 1;
+  }
+  .pageBtn:active { background: #38bdf8; }
+  #pageTag {
+    font-size: 9.5px; font-weight: 900; color: #eaf9ff; opacity: .92; align-self: center;
+    text-shadow: 0 1px 2px rgba(0,0,0,.75); white-space: nowrap;
+  }
+  body.touch #hud { bottom: calc(150px + env(safe-area-inset-bottom)); }
+  body.touch .slot { width: 31px; height: 31px; border-width: 1.5px; }
+  body.touch .slot .emo { font-size: 16px; }
+  body.touch .pageBtn { height: 31px; width: 17px; font-size: 14px; }
+  body.touch #hotbar { padding: 3px; gap: 2px; }
+  body.touch #statusRow { gap: 6px; }
+
+  /* ---------- 채굴 게이지 ---------- */
+  #mineBar {
+    position: fixed; z-index: 6; left: 50%; top: calc(50% + 20px); width: 54px; height: 5px;
+    margin-left: -27px; border-radius: 3px; background: rgba(0,20,35,.5);
+    box-shadow: 0 0 0 1px rgba(255,255,255,.35); display: none; overflow: hidden;
+  }
+  #mineBar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg,#9be7ff,#fff); }
+  #mineBar.on { display: block; }
 
   /* ---------- 조이스틱 ---------- */
   #stick {
@@ -264,8 +298,39 @@
     display: inline-block; margin-top: 12px; font-size: 12px; font-weight: 800;
     color: #0e7490; text-decoration: none; border-bottom: 1px dashed #7dd3fc; padding-bottom: 1px;
   }
+  /* ---------- 조합 · 인벤토리 ---------- */
+  #craft .card { max-width: 540px; text-align: left; }
+  #craft h1, #craft .sub { text-align: center; }
+  #craftInv {
+    font-size: 11.5px; line-height: 1.6; font-weight: 700; color: #2f6d88;
+    background: #eef9ff; border: 1.5px solid #d3eefc; border-radius: 12px;
+    padding: 8px 11px; margin: 0 0 10px;
+  }
+  #craftInv b { color: #0e7490; }
+  #craftList { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+  @media (max-width: 430px) { #craftList { grid-template-columns: 1fr; } }
+  .recipe {
+    display: flex; align-items: center; gap: 8px; text-align: left;
+    background: #f6fcff; border: 1.5px solid #d8eefa; border-radius: 13px; padding: 7px 9px;
+  }
+  .recipe .ric { font-size: 21px; width: 26px; text-align: center; line-height: 1; }
+  .recipe .rinfo { flex: 1; min-width: 0; }
+  .recipe .rname { display: block; font-size: 12px; font-weight: 900; color: #0b3d5c; letter-spacing: -0.3px; }
+  .recipe .rneed { display: block; font-size: 10.5px; font-weight: 700; color: #5b87a0; margin-top: 1px; }
+  .recipe .rmake {
+    flex: none; padding: 7px 10px; border-radius: 10px; border: none; cursor: pointer;
+    background: linear-gradient(180deg,#67d3f7,#22a9dd); color: #fff; font: inherit;
+    font-size: 11.5px; font-weight: 900; box-shadow: 0 3px 8px rgba(20,140,190,.3);
+  }
+  .recipe .rmake:active { transform: scale(.95); }
+  .recipe.locked { opacity: .5; }
+  .recipe.locked .rmake { background: #cbd5e1; box-shadow: none; cursor: default; }
+  .recipe.done { animation: pop .3s ease; }
+  @keyframes pop { 50% { transform: scale(1.04); } }
+  body.end #brand b { color: #a78bfa; }
+  body.end #brand { background: rgba(236,230,255,.86); }
   body.locked #cross, body.locked #stick, body.locked #actions,
-  body.locked #hotbar, body.locked #hearts, body.locked #toast { display: none !important; }
+  body.locked #hud, body.locked #toast, body.locked #mineBar { display: none !important; }
 
   /* ---------- 로딩 ---------- */
   #loading { position: fixed; inset: 0; z-index: 30; display: flex; align-items: center; justify-content: center; background: linear-gradient(180deg,#6ec3ec,#cdeeff); padding: 20px; }
@@ -279,15 +344,7 @@
   #loading p { margin: 0; font-weight: 800; color: #0b4a6f; font-size: 15px; }
   #loading .err { max-width: 340px; margin: 14px auto 0; font-size: 12.5px; line-height: 1.65; font-weight: 600; color: #20596f; background: rgba(255,255,255,.8); border-radius: 14px; padding: 12px 14px; }
 
-  /* ---------- 모드 / 체력 / 밤 ---------- */
-  #hearts {
-    position: fixed; z-index: 5; display: none; gap: 1px; line-height: 1; letter-spacing: 1px;
-    font-size: 19px; pointer-events: none;
-    left: calc(12px + env(safe-area-inset-left)); top: calc(54px + env(safe-area-inset-top));
-    filter: drop-shadow(0 2px 4px rgba(0,40,60,.4));
-  }
-  body.survival #hearts { display: flex; }
-  body.touch.survival #hearts { top: calc(116px + env(safe-area-inset-top)); font-size: 16px; }
+  /* ---------- 모드 / 밤 ---------- */
   #stars {
     position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: 0;
     transition: opacity 1.2s ease; background-repeat: repeat; background-size: 260px 260px;
@@ -309,16 +366,12 @@
     background: radial-gradient(circle at 50% 55%, rgba(255,0,0,0) 28%, rgba(215,35,45,.6) 100%);
   }
   #hurt.on { opacity: 1; transition: opacity .05s ease; }
-  .slot { position: relative; }
   .slot .cnt {
-    display: none; position: absolute; right: 1px; bottom: 1px;
-    font-size: 10px; font-weight: 900; line-height: 1.4; padding: 0 3px; border-radius: 7px;
-    color: #0b4a6f; background: rgba(255,255,255,.92);
-    box-shadow: 0 1px 4px rgba(8,70,110,.25);
+    display: none; position: absolute; right: 1px; bottom: -1px;
+    font-size: 10px; font-weight: 900; line-height: 1.25; padding: 0 1px;
+    color: #fff; text-shadow: 0 1px 2px #000, 0 0 3px #000;
   }
   body.survival .slot .cnt { display: block; }
-  body.survival .slot .nm { bottom: 2px; }
-  body.survival .slot.empty { opacity: .55; }
   #jumpCol { display: flex; flex-direction: column; gap: 8px; align-items: center; }
   #abDown { display: none; width: 58px; height: 58px; font-size: 9.5px; }
   #abDown .bemo { font-size: 18px; }
@@ -351,6 +404,8 @@
     <span class="pill" id="ticketBar" style="display:none;background:linear-gradient(180deg,#fde68a,#fbbf24);border-color:#fcd34d;color:#78350f">⏳ <b id="ticketLeft">--:--</b></span>
     <button class="pill" id="btnTicket" title="이용권 코드 입력">🎟️<span class="lbl">이용권</span></button>
     <button class="pill" id="btnMode" title="게임 모드 바꾸기"><span class="ic">🛠</span><span class="lbl">크리에이티브</span></button>
+    <button class="pill" id="btnCraft" title="조합 (C)">🔨<span class="lbl">조합</span></button>
+    <button class="pill" id="btnSave" title="저장">💾<span class="lbl">저장</span></button>
     <button class="pill" id="btnFly" title="비행 켜기/끄기"><span class="ic">🕊️</span><span class="lbl">비행</span></button>
     <button class="pill" id="btnHelp" title="조작법">❓<span class="lbl">도움말</span></button>
     <button class="pill" id="btnNew" title="새 월드">🔄<span class="lbl">새 월드</span></button>
@@ -358,10 +413,22 @@
   </div>
 </div>
 
-<div id="hearts"></div>
 <div id="hurt"></div>
 
-<div id="hotbar"></div>
+<div id="hud">
+  <div id="statusRow">
+    <div id="hearts"></div>
+    <span id="pageTag">1/3</span>
+    <div id="hunger"></div>
+  </div>
+  <div id="hotbarRow">
+    <button class="pageBtn" id="pagePrev" aria-label="앞 페이지">‹</button>
+    <div id="hotbar"></div>
+    <button class="pageBtn" id="pageNext" aria-label="다음 페이지">›</button>
+  </div>
+</div>
+
+<div id="mineBar"><i></i></div>
 
 <div id="cross"><i class="h"></i><i class="v"></i><i class="dot"></i></div>
 
@@ -392,7 +459,7 @@
           <li>오른쪽 화면을 드래그하면 시점이 돌아가요</li>
           <li>⬆️ 점프 · ⛏️ 부수기 · 🧱 놓기</li>
           <li>가운데 <b>+</b> 가 가리키는 블록이 대상!</li>
-          <li>위쪽 블록칸을 눌러 종류를 바꿔요</li>
+          <li>아래 블록칸을 누르고 ‹ › 로 종류를 바꿔요</li>
           <li>점프를 두 번 톡톡 → 하늘 날기 (크리에이티브)</li>
           <li>문을 조준하고 톡 누르면 열리고 닫혀요 🚪</li>
           <li>보라색 포탈 안으로 걸어 들어가면 네더로! 🔥</li>
@@ -450,7 +517,46 @@
         </ul>
       </div>
     </div>
+    <div class="cols" style="margin-bottom:14px">
+      <div class="colbox">
+        <h3>🔨 조합 & 도구</h3>
+        <ul>
+          <li>위쪽 <b>🔨 조합</b>을 누르면 만들 수 있는 것이 보여요</li>
+          <li>판자·막대기·곡괭이·도끼·횃불·유리·울타리·침대·빵을 만들어요</li>
+          <li>곡괭이를 들면 돌·광석이, 도끼를 들면 나무가 빨리 부서져요</li>
+          <li>도구는 블록칸 세 번째 페이지에 있어요</li>
+        </ul>
+      </div>
+      <div class="colbox">
+        <h3>🍗 하트 · 허기 · 저장</h3>
+        <ul>
+          <li>아래 왼쪽 <b>❤️ 10칸</b>, 오른쪽 <b>🍗 10칸</b></li>
+          <li>서바이벌에서 움직이면 허기가 줄어요. 0이 되면 천천히 아파요</li>
+          <li>빵·사과를 골라 <b>먹기</b>를 누르면 허기가 차요</li>
+          <li><b>💾 저장</b>을 누르면 블록·가방·자리가 남아요 (15초마다 자동 저장)</li>
+        </ul>
+      </div>
+    </div>
+    <div class="cols" style="margin-bottom:14px">
+      <div class="colbox">
+        <h3>🌌 엔드 포탈</h3>
+        <ul>
+          <li>마을 서쪽 유적의 검은 별빛 포탈로 들어가요</li>
+          <li>엔드는 어두운 보라 하늘·엔드스톤 섬·흑요석 기둥이에요</li>
+          <li>몬스터는 없어요. 귀환 포탈로 다시 마을로! 🏠</li>
+        </ul>
+      </div>
+      <div class="colbox">
+        <h3>🧱 새 블록</h3>
+        <ul>
+          <li>유리(반짝)·울타리·침대·횃불(빛남)</li>
+          <li>석탄·철·다이아 광석을 부수면 재료가 나와요</li>
+          <li>모래·판자·엔드스톤도 놓을 수 있어요</li>
+        </ul>
+      </div>
+    </div>
     <button class="cta" id="helpClose">알겠어, 시작!</button>
+    <button class="ghost" id="btnWipe" style="width:100%;margin-top:8px">🧹 저장을 지우고 새로 시작</button>
     <p class="tiny">이용권 시간이 끝나면 새 코드를 넣어 다시 들어와요 · 무료로 언제든 새 마을을 만들 수 있어요</p>
   </div>
 </div>
@@ -480,6 +586,18 @@
       <button class="primary" id="ticketGo">확인</button>
     </div>
     <p class="tiny">이용권 시간은 남은 시간에 더해져요 😊</p>
+  </div>
+</div>
+
+<div class="overlay hidden" id="craft">
+  <div class="card" style="max-width:540px">
+    <h1>🔨 조합</h1>
+    <p class="sub">가진 재료로 만들 수 있어요. 크리에이티브에서는 재료가 무한이에요.</p>
+    <div id="craftInv"></div>
+    <div id="craftList"></div>
+    <div class="row2" style="margin-top:12px">
+      <button class="ghost" id="craftClose">닫기</button>
+    </div>
   </div>
 </div>
 
@@ -519,6 +637,8 @@
   // ============================================================
   var GRASS = 1, DIRT = 2, STONE = 3, WOOD = 4, CRYSTAL = 5, CLOUD = 6, BRICK = 7, LEAF = 8, DOOR = 9;
   var WATER = 10, PORTAL = 11, OBSIDIAN = 12, NETHERRACK = 13, GLOWSTONE = 14, LAVA = 15;
+  var PLANKS = 16, SAND = 17, GLASS = 18, FENCE = 19, BED = 20, TORCH = 21;
+  var COAL_ORE = 22, IRON_ORE = 23, DIAMOND_ORE = 24, END_STONE = 25, END_FRAME = 26, END_PORTAL = 27;
 
   var BLOCKS = [
     { id: GRASS,    name: '잔디',     emo: '🌿', top: 'grass_top',  side: 'grass_side', bottom: 'dirt',   part: '#79c44d' },
@@ -535,16 +655,25 @@
     { id: NETHERRACK,name: '네더랙',  emo: '🟥', top: 'netherrack', side: 'netherrack', bottom: 'netherrack', part: '#8a342a' },
     { id: WATER,    name: '물',       emo: '💧', top: 'water',      side: 'water',      bottom: 'water',  fluid: true, part: '#4fb3e8' },
     { id: PORTAL,   name: '네더포탈', emo: '🟣', top: 'portal',     side: 'portal',     bottom: 'portal', unlit: true, part: '#a855f7' },
-    { id: LAVA,     name: '용암',     emo: '🔥', top: 'lava',       side: 'lava',       bottom: 'lava',   unlit: true, fluid: true, part: '#ff8a2b' }
+    { id: LAVA,     name: '용암',     emo: '🔥', top: 'lava',       side: 'lava',       bottom: 'lava',   unlit: true, fluid: true, part: '#ff8a2b' },
+    { id: PLANKS,   name: '판자',     emo: '🟧', top: 'planks',     side: 'planks',     bottom: 'planks', part: '#bc8a4f' },
+    { id: SAND,     name: '모래',     emo: '🟨', top: 'sand',       side: 'sand',       bottom: 'sand',   part: '#e6d6a0' },
+    { id: GLASS,    name: '유리',     emo: '🪟', top: 'glass',      side: 'glass',      bottom: 'glass',  transparent: true, part: '#cdeaff' },
+    { id: FENCE,    name: '울타리',   emo: '🚧', top: 'planks',     side: 'fence',      bottom: 'planks', shape: 'fence', part: '#b07a3c' },
+    { id: BED,      name: '침대',     emo: '🛏️', top: 'bed_top',    side: 'bed_side',   bottom: 'planks', shape: 'bed', part: '#e05a5a' },
+    { id: TORCH,    name: '횃불',     emo: '🕯️', top: 'torch',      side: 'torch',      bottom: 'torch',  shape: 'torch', unlit: true, glow: true, part: '#ffcf5c' },
+    { id: COAL_ORE, name: '석탄광석', emo: '⬛', top: 'coal_ore',   side: 'coal_ore',   bottom: 'coal_ore', part: '#3a3a3a' },
+    { id: IRON_ORE, name: '철광석',   emo: '⚙️', top: 'iron_ore',   side: 'iron_ore',   bottom: 'iron_ore', part: '#d8c0a8' },
+    { id: DIAMOND_ORE, name: '다이아광석', emo: '🔷', top: 'diamond_ore', side: 'diamond_ore', bottom: 'diamond_ore', part: '#5ee7e0' },
+    { id: END_STONE, name: '엔드스톤', emo: '🌕', top: 'end_stone', side: 'end_stone',  bottom: 'end_stone', part: '#e6e6b8' },
+    { id: END_FRAME, name: '엔드 틀', emo: '🟩', top: 'end_frame',  side: 'end_frame',  bottom: 'end_frame', glow: true, emissive: 0x0c3f38, part: '#1f6d5f' },
+    { id: END_PORTAL, name: '엔드포탈', emo: '🌌', top: 'end_portal', side: 'end_portal', bottom: 'end_portal', unlit: true, part: '#0a0416' }
   ];
   var BLOCK_BY_ID = {};
   for (var bi = 0; bi < BLOCKS.length; bi++) BLOCK_BY_ID[BLOCKS[bi].id] = BLOCKS[bi];
 
-  // 핫바에 넣는 블록 순서
-  var HOTBAR = [GRASS, DIRT, STONE, WOOD, LEAF, CRYSTAL, CLOUD, BRICK, DOOR, OBSIDIAN, GLOWSTONE, NETHERRACK, WATER];
-
   var NONSOLID = {};
-  NONSOLID[WATER] = 1; NONSOLID[LAVA] = 1; NONSOLID[PORTAL] = 1;
+  NONSOLID[WATER] = 1; NONSOLID[LAVA] = 1; NONSOLID[PORTAL] = 1; NONSOLID[END_PORTAL] = 1; NONSOLID[TORCH] = 1;
 
   // ============================================================
   //  작은 유틸
@@ -858,6 +987,148 @@
     return c;
   }
 
+  function texPlanks(seed) {
+    var c = newCanvas(), g = c.getContext('2d'), rnd = mulberry32(seed);
+    for (var y = 0; y < 16; y++) {
+      for (var x = 0; x < 16; x++) {
+        px(g, x, y, ['#bc8a4f', '#b4834a', '#c4955a', '#ad7d45'][Math.floor(rnd() * 4)]);
+      }
+    }
+    for (var ry = 0; ry < 16; ry += 4) {
+      g.fillStyle = '#8a5f34'; g.fillRect(0, ry, 16, 1);
+      g.fillStyle = 'rgba(255,240,210,.28)'; g.fillRect(0, ry + 1, 16, 1);
+    }
+    for (var i = 0; i < 4; i++) {
+      px(g, 2 + i * 4, 2 + (i % 2) * 4, '#6b4724');
+    }
+    finishTex(c);
+    return c;
+  }
+
+  function texSand(seed) {
+    var c = newCanvas();
+    var g = noisePattern(c, ['#e6d6a0', '#dfcf97', '#eddfad', '#d8c68d', '#e9daa4'], seed);
+    var rnd = mulberry32(seed + 3);
+    for (var i = 0; i < 10; i++) px(g, Math.floor(rnd() * 16), Math.floor(rnd() * 16), '#cbb87c');
+    finishTex(c);
+    return c;
+  }
+
+  function texGlass(seed) {
+    var c = newCanvas(), g = c.getContext('2d');
+    g.clearRect(0, 0, 16, 16);
+    g.fillStyle = 'rgba(190,232,255,.20)'; g.fillRect(0, 0, 16, 16);
+    g.fillStyle = 'rgba(255,255,255,.85)'; g.fillRect(0, 0, 16, 1); g.fillRect(0, 0, 1, 16);
+    g.fillStyle = 'rgba(110,185,225,.8)'; g.fillRect(0, 15, 16, 1); g.fillRect(15, 0, 1, 16);
+    g.fillStyle = 'rgba(255,255,255,.6)'; g.fillRect(3, 3, 4, 1); g.fillRect(3, 4, 1, 3);
+    g.fillStyle = 'rgba(255,255,255,.35)'; g.fillRect(10, 9, 3, 1);
+    return c;
+  }
+
+  function texFence(seed) {
+    var c = newCanvas(), g = c.getContext('2d'), rnd = mulberry32(seed);
+    for (var y = 0; y < 16; y++) {
+      for (var x = 0; x < 16; x++) {
+        px(g, x, y, (x % 4 === 0) ? '#8a5f34' : ['#b4834a', '#bc8a4f', '#a9783f'][Math.floor(rnd() * 3)]);
+      }
+    }
+    g.fillStyle = '#6b4724'; g.fillRect(0, 4, 16, 1); g.fillRect(0, 11, 16, 1);
+    finishTex(c);
+    return c;
+  }
+
+  function texBedTop(seed) {
+    var c = newCanvas(), g = c.getContext('2d'), rnd = mulberry32(seed);
+    for (var y = 0; y < 16; y++) {
+      for (var x = 0; x < 16; x++) {
+        var col = (y < 5) ? '#f6f4ee' : '#dc5454';
+        if (rnd() > 0.86) col = (y < 5) ? '#eae7dd' : '#c94646';
+        px(g, x, y, col);
+      }
+    }
+    g.fillStyle = '#b93e3e'; g.fillRect(0, 5, 16, 1);
+    finishTex(c);
+    return c;
+  }
+
+  function texBedSide(seed) {
+    var c = newCanvas(), g = c.getContext('2d'), rnd = mulberry32(seed);
+    for (var y = 0; y < 16; y++) {
+      for (var x = 0; x < 16; x++) {
+        var col;
+        if (y < 5) col = '#f6f4ee';
+        else if (y < 11) col = '#dc5454';
+        else col = '#a9783f';
+        if (rnd() > 0.88) col = '#c94646';
+        px(g, x, y, col);
+      }
+    }
+    g.fillStyle = '#8a5f34'; g.fillRect(0, 11, 16, 1);
+    finishTex(c);
+    return c;
+  }
+
+  function texTorch(seed) {
+    var c = newCanvas(), g = c.getContext('2d');
+    g.clearRect(0, 0, 16, 16);
+    g.fillStyle = '#6b4724'; g.fillRect(7, 7, 2, 9);
+    g.fillStyle = '#96683a'; g.fillRect(7, 7, 1, 9);
+    g.fillStyle = '#ff9c1a'; g.fillRect(6, 2, 4, 6);
+    g.fillStyle = '#ffcf4d'; g.fillRect(6, 3, 4, 4);
+    g.fillStyle = '#fff3b0'; g.fillRect(7, 4, 2, 2);
+    return c;
+  }
+
+  function texOre(base, oreA, oreB, seed) {
+    var c = newCanvas();
+    var g = noisePattern(c, base, seed);
+    var rnd = mulberry32(seed + 19);
+    for (var i = 0; i < 7; i++) {
+      var ox = 2 + Math.floor(rnd() * 12), oy = 2 + Math.floor(rnd() * 12);
+      px(g, ox, oy, oreA);
+      if (rnd() > 0.4) px(g, ox + 1, oy, oreB);
+      if (rnd() > 0.6) px(g, ox, oy + 1, oreB);
+    }
+    finishTex(c);
+    return c;
+  }
+
+  function texEndStone(seed) {
+    var c = newCanvas();
+    var g = noisePattern(c, ['#e6e6b8', '#dedea8', '#eeeeC6', '#d6d69e', '#e9e9bd'], seed);
+    var rnd = mulberry32(seed + 7);
+    for (var i = 0; i < 8; i++) px(g, Math.floor(rnd() * 16), Math.floor(rnd() * 16), '#c9c98e');
+    finishTex(c);
+    return c;
+  }
+
+  function texEndFrame(seed) {
+    var c = newCanvas(), g = c.getContext('2d'), rnd = mulberry32(seed);
+    for (var y = 0; y < 16; y++) {
+      for (var x = 0; x < 16; x++) {
+        var col = (x < 2 || x > 13 || y < 2 || y > 13) ? '#1b5a4e' : '#22705f';
+        if (rnd() > 0.88) col = '#2b8a76';
+        px(g, x, y, col);
+      }
+    }
+    g.fillStyle = '#0e3b34'; g.fillRect(4, 4, 8, 8);
+    g.fillStyle = '#8fe6c8'; g.fillRect(7, 7, 2, 2);
+    finishTex(c);
+    return c;
+  }
+
+  function texEndPortal(seed) {
+    var c = newCanvas(), g = c.getContext('2d'), rnd = mulberry32(seed);
+    for (var y = 0; y < 16; y++) {
+      for (var x = 0; x < 16; x++) px(g, x, y, '#0a0416');
+    }
+    for (var i = 0; i < 26; i++) {
+      var sx = Math.floor(rnd() * 16), sy = Math.floor(rnd() * 16);
+      px(g, sx, sy, ['#c4b5fd', '#8b5cf6', '#e9d5ff', '#ffffff'][Math.floor(rnd() * 4)]);
+    }
+    return c;
+  }
+
   var TEX_MAKERS = {
     grass_top: function () { return texGrassTop(11); },
     grass_side: function () { return texGrassSide(23); },
@@ -875,7 +1146,20 @@
     netherrack: function () { return texNetherrack(113); },
     water: function () { return texWater(127); },
     portal: function () { return texPortal(131); },
-    lava: function () { return texLava(137); }
+    lava: function () { return texLava(137); },
+    planks: function () { return texPlanks(139); },
+    sand: function () { return texSand(149); },
+    glass: function () { return texGlass(151); },
+    fence: function () { return texFence(157); },
+    bed_top: function () { return texBedTop(163); },
+    bed_side: function () { return texBedSide(167); },
+    torch: function () { return texTorch(173); },
+    coal_ore: function () { return texOre(['#9aa5ac', '#93a0a7', '#a4aeb4', '#8d99a1'], '#2b2b2b', '#4a4a4a', 179); },
+    iron_ore: function () { return texOre(['#9aa5ac', '#93a0a7', '#a4aeb4', '#8d99a1'], '#d8b48c', '#b08a63', 181); },
+    diamond_ore: function () { return texOre(['#9aa5ac', '#93a0a7', '#a4aeb4', '#8d99a1'], '#5ee7e0', '#a5f6f2', 191); },
+    end_stone: function () { return texEndStone(193); },
+    end_frame: function () { return texEndFrame(197); },
+    end_portal: function () { return texEndPortal(199); }
   };
 
   // ============================================================
@@ -884,7 +1168,7 @@
   // ============================================================
   //  월드 (네모마을 = 오버월드, 네더)
   // ============================================================
-  var worlds = { overworld: new Map(), nether: new Map() };
+  var worlds = { overworld: new Map(), nether: new Map(), end: new Map() };
   var dim = 'overworld';
   var world = worlds.overworld;
   var grassCols = [];
@@ -895,6 +1179,11 @@
     var t = world.get(k);
     if (t !== undefined) return !NONSOLID[t];
     return (dim === 'overworld') && doorCells.has(k);
+  }
+  function targetable(x, y, z) {
+    var t = world.get(x + ',' + y + ',' + z);
+    if (t === undefined) return false;
+    return t !== WATER && t !== LAVA && t !== PORTAL && t !== END_PORTAL;
   }
   function blockTypeAt(x, y, z) {
     return world.get(K(Math.floor(x), Math.floor(y), Math.floor(z)));
@@ -1055,11 +1344,18 @@
         var dEdge = Math.max(Math.abs(bx), Math.abs(bz));
         var bottom = Math.max(0, h3 - 3);
         var topType = (h3 <= SEA) ? DIRT : GRASS;
+        if (topType === GRASS && h3 <= SEA + 1) topType = SAND;
         for (var y = bottom; y <= h3; y++) {
           var t;
           if (y === h3) t = topType;
           else if (y >= h3 - 2) t = DIRT;
           else t = STONE;
+          if (t === STONE && y < h3 - 2) {
+            var oh = hash2(bx * 3 + y * 11, bz * 5 + y * 7, seed + 404);
+            if (oh > 0.986) t = COAL_ORE;
+            else if (oh > 0.976) t = IRON_ORE;
+            else if (oh > 0.9715) t = DIAMOND_ORE;
+          }
           W.set(K(bx, y, bz), t);
         }
         if (h3 < SEA) {
@@ -1164,6 +1460,49 @@
     // --- 네더포탈 ---
     buildPortalFrame(PORTAL_OVER.x0, PORTAL_OVER.z0, PORTAL_OVER.y0, 2, 3);
 
+    // --- 엔드 유적 (마을 서쪽, 평평한 엔드스톤 단 위) ---
+    var EX = -15, EZ = 11;
+    var maxH2 = 6;
+    for (var rxa = -2; rxa <= 2; rxa++) {
+      for (var rza = -2; rza <= 2; rza++) {
+        var hhA = heightAt(EX + rxa, EZ + rza);
+        if (hhA !== null && hhA > maxH2) maxH2 = hhA;
+      }
+    }
+    for (var rxb = -2; rxb <= 2; rxb++) {
+      for (var rzb = -2; rzb <= 2; rzb++) {
+        var hhB = heightAt(EX + rxb, EZ + rzb);
+        if (hhB === null) continue;
+        for (var fya = hhB; fya <= maxH2; fya++) W.set(K(EX + rxb, fya, EZ + rzb), END_STONE);
+        for (var cya = maxH2 + 1; cya <= maxH2 + 7; cya++) W.delete(K(EX + rxb, cya, EZ + rzb));
+      }
+    }
+    var eY = maxH2 + 1;
+    for (var fxa = -1; fxa <= 2; fxa++) {
+      W.set(K(EX + fxa, eY, EZ), END_FRAME);
+      W.set(K(EX + fxa, eY + 4, EZ), END_FRAME);
+    }
+    for (var fya2 = eY; fya2 <= eY + 4; fya2++) {
+      W.set(K(EX - 1, fya2, EZ), END_FRAME);
+      W.set(K(EX + 2, fya2, EZ), END_FRAME);
+    }
+    for (var pxa = 0; pxa < 2; pxa++) {
+      for (var pya = 1; pya <= 3; pya++) W.set(K(EX + pxa, eY + pya, EZ), END_PORTAL);
+    }
+    for (var cxa = EX - 2; cxa <= EX + 3; cxa++) {
+      for (var cyb = eY; cyb <= eY + 5; cyb++) {
+        W.delete(K(cxa, cyb, EZ - 1));
+        W.delete(K(cxa, cyb, EZ + 1));
+      }
+    }
+    var pillarSpots = [[EX - 2, EZ - 2], [EX + 3, EZ - 2], [EX - 2, EZ + 2], [EX + 3, EZ + 2]];
+    for (var ps = 0; ps < pillarSpots.length; ps++) {
+      var ppx = pillarSpots[ps][0], ppz = pillarSpots[ps][1];
+      var ppTop = (ps === 1) ? eY + 1 : (ps === 2 ? eY + 2 : eY + 3);
+      for (var ppy = eY; ppy <= ppTop; ppy++) W.set(K(ppx, ppy, ppz), (ppy === ppTop) ? GLOWSTONE : END_STONE);
+    }
+    END_RUIN = { x: EX, z: EZ, y: eY };
+
     // --- 스폰 지점 (마을 길) ---
     var sh = heightAt(0, 6);
     if (sh === null) sh = VTOP;
@@ -1249,9 +1588,55 @@
     return seed;
   }
 
+  // ---------- 엔드 섬 (어두운 보라 하늘 · 평화로운 탐험) ----------
+  var END_ISLAND_R = 22;
+  function buildEnd(seed) {
+    var W = worlds.end = new Map();
+    world = W;
+    var rnd = mulberry32(seed + 909);
+    var R = END_ISLAND_R;
+
+    for (var x = -R; x <= R; x++) {
+      for (var z = -R; z <= R; z++) {
+        var d = Math.sqrt(x * x + z * z) + (noise2(x * 0.16, z * 0.16, seed + 7) - 0.5) * 3.0;
+        if (d > R) continue;
+        var top = 6;
+        if (d > R - 3.4) top = 6 - Math.round((d - (R - 3.4)) * 0.85);
+        var depth = 3 + Math.round((1 - Math.min(1, d / R)) * 3);
+        for (var y = top - depth; y <= top; y++) W.set(K(x, y, z), END_STONE);
+      }
+    }
+
+    // 흑요석 기둥 (발광석 머리)
+    var pillars = [[8, 4], [-9, 2], [3, -9], [-4, 10], [12, -6], [-12, -7]];
+    for (var i = 0; i < pillars.length; i++) {
+      var px = pillars[i][0], pz = pillars[i][1];
+      var ph = 4 + Math.floor(rnd() * 5);
+      for (var py = 7; py <= 6 + ph; py++) W.set(K(px, py, pz), OBSIDIAN);
+      W.set(K(px, 7 + ph, pz), GLOWSTONE);
+    }
+
+    // 작은 엔드스톤 언덕
+    for (var hh = 0; hh < 5; hh++) {
+      var a = rnd() * Math.PI * 2, rr = 6 + rnd() * 11;
+      var hx = Math.round(Math.cos(a) * rr), hz = Math.round(Math.sin(a) * rr);
+      var hgt = 1 + Math.floor(rnd() * 2);
+      for (var dx = -1; dx <= 1; dx++) {
+        for (var dz = -1; dz <= 1; dz++) {
+          for (var hy = 1; hy <= hgt; hy++) W.set(K(hx + dx, 6 + hy, hz + dz), END_STONE);
+        }
+      }
+    }
+
+    // 귀환 포탈
+    buildPortalFrame(-1, 0, 6, 2, 3, END_FRAME, END_PORTAL);
+    return seed;
+  }
+
   function buildAll(seed) {
     buildOverworld(seed);
     buildNether(seed);
+    buildEnd(seed);
     world = worlds.overworld;
     dim = 'overworld';
   }
@@ -1712,22 +2097,25 @@
   var PORTAL_NETHER = { x0: -1, z0: 3, y0: 7 };
   var ARRIVE_NETHER = { x: -0.5, y: 8, z: 5.9, yaw: 0, pitch: -0.08 };
   var ARRIVE_OVER = { x: 13.0, y: VTOP + 1, z: 1.7, yaw: 0, pitch: -0.12 };
-  var dimPos = { overworld: null, nether: null };
+  var END_RUIN = { x: -15, z: 11, y: VTOP + 1 };
+  var ARRIVE_END = { x: 0.5, y: 7, z: 6.5, yaw: 0, pitch: -0.05 };
+  var dimPos = { overworld: null, nether: null, end: null };
   var portalLock = 0;
   var portalLightOver = null, portalLightNether = null, portalFxEl = null, portalFxT = 0;
 
-  function buildPortalFrame(x0, z0, yBase, w, hh) {
+  function buildPortalFrame(x0, z0, yBase, w, hh, frameId, innerId) {
+    var frame = frameId || OBSIDIAN, inner = innerId || PORTAL;
     var x, y;
     for (x = x0; x < x0 + w; x++) {
-      world.set(K(x, yBase, z0), OBSIDIAN);
-      world.set(K(x, yBase + hh + 1, z0), OBSIDIAN);
+      world.set(K(x, yBase, z0), frame);
+      world.set(K(x, yBase + hh + 1, z0), frame);
     }
     for (y = yBase; y <= yBase + hh + 1; y++) {
-      world.set(K(x0 - 1, y, z0), OBSIDIAN);
-      world.set(K(x0 + w, y, z0), OBSIDIAN);
+      world.set(K(x0 - 1, y, z0), frame);
+      world.set(K(x0 + w, y, z0), frame);
     }
     for (x = x0; x < x0 + w; x++) {
-      for (y = yBase + 1; y <= yBase + hh; y++) world.set(K(x, y, z0), PORTAL);
+      for (y = yBase + 1; y <= yBase + hh; y++) world.set(K(x, y, z0), inner);
     }
     for (x = x0 - 1; x <= x0 + w; x++) {
       for (y = yBase + 1; y <= yBase + hh; y++) {
@@ -1739,6 +2127,13 @@
 
   function otherDim(v) { return v === 'nether' ? 'overworld' : 'nether'; }
 
+  function arrivalFor(target, from) {
+    if (target === 'nether') return ARRIVE_NETHER;
+    if (target === 'end') return ARRIVE_END;
+    if (from === 'end') return { x: END_RUIN.x + 0.5, y: END_RUIN.y, z: END_RUIN.z + 2.4, yaw: 0, pitch: -0.05 };
+    return dimPos[target] || ARRIVE_OVER;
+  }
+
   function touchingPortal() {
     var x0 = Math.floor(p.x - HW), x1 = Math.floor(p.x + HW);
     var z0 = Math.floor(p.z - HW), z1 = Math.floor(p.z + HW);
@@ -1746,11 +2141,12 @@
     for (var cx = x0; cx <= x1; cx++) {
       for (var cz = z0; cz <= z1; cz++) {
         for (var cy = y0; cy <= y1; cy++) {
-          if (world.get(K(cx, cy, cz)) === PORTAL) return true;
+          var t = world.get(K(cx, cy, cz));
+          if (t === PORTAL || t === END_PORTAL) return t;
         }
       }
     }
-    return false;
+    return 0;
   }
 
   function portalFlash() {
@@ -1779,7 +2175,7 @@
     for (i = 0; i < animals.length; i++) if (animals[i].group) animals[i].group.visible = showOver;
     for (i = 0; i < doors.length; i++) if (doors[i].group) doors[i].group.visible = showOver;
     if (portalLightOver) portalLightOver.visible = showOver;
-    if (portalLightNether) portalLightNether.visible = !showOver;
+    if (portalLightNether) portalLightNether.visible = (dim === 'nether');
   }
 
   function buildPortalLights() {
@@ -1795,10 +2191,11 @@
 
   function switchDim(target) {
     if (target === dim) return;
+    var from = dim;
     dimPos[dim] = { x: p.x, y: p.y, z: p.z, yaw: yaw, pitch: pitch };
     dim = target;
     world = worlds[dim];
-    var dst = dimPos[dim] || (dim === 'nether' ? ARRIVE_NETHER : ARRIVE_OVER);
+    var dst = arrivalFor(dim, from);
     p.x = dst.x; p.y = dst.y; p.z = dst.z;
     if (typeof dst.yaw === 'number') { yaw = dst.yaw; pitch = dst.pitch; }
     vy = 0; grounded = false; fallPeak = null; portalLock = 2.5;
@@ -1811,7 +2208,8 @@
     portalFlash();
     camera.position.set(p.x, p.y + EYE, p.z);
     if (dim === 'nether') toast('🔥 네더에 도착했어요! 귀환 포탈로 돌아갈 수 있어요');
-    else toast('🌤️ 다시 네모마을로 돌아왔어요');
+    else if (dim === 'end') toast('🌌 엔드 섬에 도착했어요! 귀환 포탈로 돌아갈 수 있어요');
+    else toast(from === 'end' ? '🏠 다시 네모마을로 돌아왔어요' : '🌤️ 다시 네모마을로 돌아왔어요');
   }
 
   // ============================================================
@@ -1835,7 +2233,7 @@
   // ---------- 모드 / 체력 ----------
   var mode = 'creative';
   var flying = false;
-  var hp = 10, maxHp = 10;
+  var hp = 20, maxHp = 20;
   var lavaTick = 0;
   var inv = {};
   var fallPeak = null;
@@ -1886,6 +2284,12 @@
       m.opacity = (block.id === WATER) ? 0.72 : 0.9;
       m.depthWrite = false;
       if (block.id === WATER) m.side = THREE.DoubleSide;
+    }
+    if (block.transparent) {
+      m.transparent = true;
+      m.opacity = 0.6;
+      m.side = THREE.DoubleSide;
+      m.depthWrite = false;
     }
     matCache[mk] = m;
     return m;
@@ -1950,18 +2354,44 @@
     markDirtyAt(pp[0], pp[2]);
   }
 
+  var SHAPE_BOXES = {
+    torch: [{ x0: 0.42, x1: 0.58, y0: 0, y1: 0.62, z0: 0.42, z1: 0.58 }],
+    fence: [
+      { x0: 0.38, x1: 0.62, y0: 0, y1: 1, z0: 0.38, z1: 0.62 },
+      { x0: 0.0, x1: 1.0, y0: 0.62, y1: 0.74, z0: 0.43, z1: 0.57 },
+      { x0: 0.0, x1: 1.0, y0: 0.30, y1: 0.42, z0: 0.43, z1: 0.57 },
+      { x0: 0.43, x1: 0.57, y0: 0.62, y1: 0.74, z0: 0.0, z1: 1.0 },
+      { x0: 0.43, x1: 0.57, y0: 0.30, y1: 0.42, z0: 0.0, z1: 1.0 }
+    ],
+    bed: [
+      { x0: 0.04, x1: 0.96, y0: 0, y1: 0.3, z0: 0.04, z1: 0.96 },
+      { x0: 0.06, x1: 0.94, y0: 0.3, y1: 0.5, z0: 0.06, z1: 0.94 }
+    ]
+  };
+
   function appendBlockFaces(type, bx, by, bz, buckets) {
     var block = BLOCK_BY_ID[type];
     if (!block) return;
 
     // 블록마다 아주 살짝 다른 밝기 → 자연스러운 질감
     var vary = 0.95 + (hash2(bx * 7 + by * 13, bz * 17 + by * 5, 99) * 0.1);
+    var boxes = block.shape ? SHAPE_BOXES[block.shape] : null;
+    if (boxes) {
+      for (var s = 0; s < boxes.length; s++) appendBoxFaces(block, boxes[s], bx, by, bz, buckets, vary, false);
+    } else {
+      appendBoxFaces(block, null, bx, by, bz, buckets, vary, true);
+    }
+  }
 
+  function appendBoxFaces(block, box, bx, by, bz, buckets, vary, cull) {
+    var x0 = box ? bx + box.x0 : bx, x1 = box ? bx + box.x1 : bx + 1;
+    var y0 = box ? by + box.y0 : by, y1 = box ? by + box.y1 : by + 1;
+    var z0 = box ? bz + box.z0 : bz, z1 = box ? bz + box.z1 : bz + 1;
     for (var f = 0; f < 6; f++) {
       var face = FACES[f];
-      if (solid(bx + face.n[0], by + face.n[1], bz + face.n[2])) continue;
+      if (cull && solid(bx + face.n[0], by + face.n[1], bz + face.n[2])) continue;
       var kind = (f === 2) ? 'top' : (f === 3 ? 'bottom' : 'side');
-      var bk = type + '|' + kind;
+      var bk = block.id + '|' + kind;
       var b = buckets[bk];
       if (!b) { b = buckets[bk] = { pos: [], nor: [], uv: [], col: [], idx: [] }; }
       var base = b.pos.length / 3;
@@ -1969,7 +2399,7 @@
 
       for (var vi = 0; vi < 4; vi++) {
         var vv = face.v[vi];
-        b.pos.push(bx + vv[0], by + vv[1], bz + vv[2]);
+        b.pos.push(vv[0] ? x1 : x0, vv[1] ? y1 : y0, vv[2] ? z1 : z0);
         b.nor.push(face.n[0], face.n[1], face.n[2]);
         b.uv.push(face.uv[vi][0], face.uv[vi][1]);
         b.col.push(sh, sh, sh);
@@ -2064,34 +2494,72 @@
     heldGroup = new THREE.Group();
     heldGroup.position.set(0.36, -0.3, -0.68);
     camera.add(heldGroup);
-
-    var b = BLOCK_BY_ID[HOTBAR[selected]] || BLOCKS[0];
-    heldMesh = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.15, 0.15), handMaterial(b.top));
-    heldMesh.rotation.set(0.16, -0.62, 0.1);
-    heldMesh.renderOrder = 998;
-    heldGroup.add(heldMesh);
-
-    var armMat = new THREE.MeshLambertMaterial({ color: 0xf3d0ae, fog: false });
-    armMat.depthTest = false;
-    armMat.depthWrite = false;
-    // 손(팔)은 화면 맨 아래에만 살짝 보이게
-    var arm = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.06, 0.12), armMat);
-    arm.position.set(0.075, -0.062, 0.115);
-    arm.rotation.set(0.6, 0.3, 0);
-    arm.renderOrder = 997;
-    arm.visible = false;
-    heldGroup.add(arm);
+    refreshHeld();
   }
 
-  function updateHeldBlock() {
-    if (!heldMesh) return;
-    var b = BLOCK_BY_ID[HOTBAR[selected]] || BLOCKS[0];
-    var t = tex(b.top);
-    if (heldMesh.material.map !== t) {
-      heldMesh.material.map = t;
-      heldMesh.material.needsUpdate = true;
+  function clearHandGroup(g) {
+    while (g.children.length) g.remove(g.children[0]);
+  }
+
+  function refreshHeld() {
+    if (!heldGroup) return;
+    clearHandGroup(heldGroup);
+    var entry = selectedEntry();
+    if (typeof entry === 'number') {
+      var b = BLOCK_BY_ID[entry] || BLOCKS[0];
+      heldMesh = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.15, 0.15), handMaterial(b.top));
+      heldMesh.rotation.set(0.16, -0.62, 0.1);
+      heldMesh.renderOrder = 998;
+      heldGroup.add(heldMesh);
+      return;
     }
+    var it = ITEMS[entry];
+    var grp = new THREE.Group();
+    if (it && it.kind === 'tool') {
+      var headCol = it.tier === 3 ? 0xe8eef4 : (it.tier === 2 ? 0x9aa5ac : 0xb98a51);
+      var handle = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.32, 0.035), new THREE.MeshLambertMaterial({ color: 0x8a5f34, fog: false }));
+      handle.position.y = -0.06;
+      grp.add(handle);
+      if (it.tool === 'pick') {
+        var head = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.05, 0.05), new THREE.MeshLambertMaterial({ color: headCol, fog: false }));
+        head.position.y = 0.12;
+        grp.add(head);
+      } else {
+        var blade = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.12, 0.05), new THREE.MeshLambertMaterial({ color: headCol, fog: false }));
+        blade.position.set(0.06, 0.12, 0);
+        grp.add(blade);
+      }
+      grp.rotation.set(0.1, -0.5, 0.22);
+      grp.scale.setScalar(0.6);
+      grp.position.set(0.02, -0.02, 0);
+    } else if (it && it.kind === 'food') {
+      var food = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.12, 0.14),
+        new THREE.MeshLambertMaterial({ color: entry === 'apple' ? 0xd94a4a : 0xd9a24a, fog: false }));
+      food.rotation.set(0.2, 0.4, 0.1);
+      grp.add(food);
+      grp.scale.setScalar(0.85);
+    } else {
+      var stick = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.3, 0.035),
+        new THREE.MeshLambertMaterial({ color: entry === 'wheat' ? 0xd9b34a : 0x9a6b3a, fog: false }));
+      stick.rotation.set(0.2, 0, 0.7);
+      grp.add(stick);
+      if (entry === 'wheat') {
+        var grain = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.08, 0.06),
+          new THREE.MeshLambertMaterial({ color: 0xe8cf6a, fog: false }));
+        grain.position.set(0.1, 0.1, 0);
+        grp.add(grain);
+      }
+      grp.scale.setScalar(0.85);
+    }
+    grp.traverse(function (o) {
+      if (o.material) { o.material.depthTest = false; o.material.depthWrite = false; }
+      o.renderOrder = 998;
+    });
+    heldMesh = grp;
+    heldGroup.add(grp);
   }
+
+  function updateHeldBlock() { refreshHeld(); }
 
   function updateHand(dt) {
     if (!heldGroup || !heldMesh) return;
@@ -2271,7 +2739,7 @@
     var nx = 0, ny = 0, nz = 0;
 
     for (var i = 0; i < 96; i++) {
-      if (solid(x, y, z)) return { x: x, y: y, z: z, nx: nx, ny: ny, nz: nz };
+      if (targetable(x, y, z)) return { x: x, y: y, z: z, nx: nx, ny: ny, nz: nz };
       var t;
       if (tmx <= tmy && tmx <= tmz) {
         x += sx; t = tmx; tmx += tdx; nx = -sx; ny = 0; nz = 0;
@@ -2305,10 +2773,18 @@
     var type = world.get(k);
     world.delete(k);
     noteBlockRemoved(k);
+    recordEdit(hit.x, hit.y, hit.z, 0);
     changes++;
     spawnBreakFX(hit.x, hit.y, hit.z, type);
     heldSwing = 1;
-    if (mode === 'survival') addInv(type, 1);
+    if (mode === 'survival') {
+      addInv(type, 1);
+      if (type === COAL_ORE) addItem('coal', 1);
+      else if (type === IRON_ORE) addItem('iron', 1);
+      else if (type === DIAMOND_ORE) addItem('diamond', 1);
+      else if (type === LEAF && Math.random() < 0.25) addItem('apple', 1);
+      else if (type === GRASS && Math.random() < 0.3) addItem('wheat', 1);
+    }
     flashButton('abBreak');
     return { ok: true, type: type, x: hit.x, y: hit.y, z: hit.z, blocks: world.size };
   }
@@ -2331,7 +2807,14 @@
     if (existing !== undefined && !NONSOLID[existing]) return { ok: false, reason: 'occupied' };
     if (blockHitsPlayer(bx, by, bz)) return { ok: false, reason: 'player' };
     if (world.size > 90000) return { ok: false, reason: 'full' };
-    var id = HOTBAR[selected];
+    var entry = selectedEntry();
+    if (typeof entry === 'string') {
+      var heldItem = ITEMS[entry];
+      if (heldItem && heldItem.kind === 'food') { eat(entry); return { ok: true, ate: entry }; }
+      toast(heldItem ? heldItem.emo + ' ' + heldItem.name + '은(는) 도구예요. 블록을 골라 주세요' : '놓을 수 없어요');
+      return { ok: false, reason: 'not-block' };
+    }
+    var id = entry;
     if (mode === 'survival' && invCount(id) <= 0) {
       toast('재료가 없어요! 블록을 부수어 모아요 ⛏️');
       return { ok: false, reason: 'no-item' };
@@ -2349,6 +2832,7 @@
     var placeKey = K(bx, by, bz);
     world.set(placeKey, id);
     noteBlockSet(placeKey);
+    recordEdit(bx, by, bz, id);
     changes++;
     heldSwing = 1;
     if (mode === 'survival') addInv(id, -1);
@@ -2357,6 +2841,17 @@
   }
 
   var flashTimers = {};
+  var mineProg = 0;
+  function updateMineBar() {
+    var bar = $('mineBar');
+    if (!bar) return;
+    var on = !!input.breakHeld && !!currentTarget && mineProg > 0.03;
+    bar.classList.toggle('on', on);
+    if (on) {
+      var fill = bar.querySelector('i');
+      if (fill) fill.style.width = Math.round(mineProg * 100) + '%';
+    }
+  }
   function flashButton(id) {
     if (!isTouchUI) return;
     var el = $(id);
@@ -2421,9 +2916,23 @@
     }
 
     // 가장자리 산 너머로는 나가지 않게 (낙떠러지 없음)
-    var lim = (dim === 'nether') ? 16.5 : (WORLD_R - 4.5);
+    var lim = (dim === 'nether') ? 16.5 : (dim === 'end' ? 17.5 : (WORLD_R - 4.5));
     if (p.x > lim) p.x = lim; else if (p.x < -lim) p.x = -lim;
     if (p.z > lim) p.z = lim; else if (p.z < -lim) p.z = -lim;
+
+    // 허기 (서바이벌에서만 줄어요)
+    if (mode === 'survival') {
+      var movingNow = (Math.abs(vx) + Math.abs(vz)) > 0.01;
+      hungerTick += dt * (movingNow ? (input.sprint ? 1.9 : 0.85) : 0.2);
+      if (hungerTick >= 6) {
+        hungerTick = 0;
+        if (hunger > 0) { hunger = Math.max(0, hunger - 1); renderHunger(); }
+      }
+      if (hunger <= 0) {
+        starveTick += dt;
+        if (starveTick > 7) { starveTick = 0; damage(1, 'hungry'); }
+      } else starveTick = 0;
+    }
 
     if (flying) {
       var vdir = 0;
@@ -2478,11 +2987,19 @@
       if (lavaTick > 1.7) { lavaTick = 0; damage(2, 'lava'); }
     } else lavaTick = 0;
 
-    // 꾹 누르고 있으면 계속 부수기 / 놓기
+    // 꾹 누르고 있으면 계속 부수기 / 놓기 (도구에 따라 속도가 달라요)
     breakTimer += dt;
     placeTimer += dt;
-    if (input.breakHeld && breakTimer > 0.22) { breakTimer = 0; doBreak(); }
+    if (input.breakHeld) {
+      var aimType = currentTarget ? world.get(K(currentTarget.x, currentTarget.y, currentTarget.z)) : undefined;
+      var need = breakDelay(aimType === undefined ? STONE : aimType);
+      mineProg = Math.min(1, breakTimer / need);
+      if (breakTimer >= need) { breakTimer = 0; doBreak(); mineProg = 0; }
+    } else {
+      mineProg = 0;
+    }
     if (input.placeHeld && placeTimer > 0.26) { placeTimer = 0; doPlace(); }
+    updateMineBar();
 
     if (dirty) rebuildWorld();
     else flushDirtyChunks();
@@ -2500,7 +3017,11 @@
     if (ticketTick > 0.5) { ticketTick = 0; updateTicketUI(); }
 
     if (portalLock > 0) portalLock -= dt;
-    if (!gateLocked && portalLock <= 0 && touchingPortal()) switchDim(otherDim(dim));
+    if (!gateLocked && portalLock <= 0) {
+      var tPort = touchingPortal();
+      if (tPort === PORTAL) switchDim(otherDim(dim));
+      else if (tPort === END_PORTAL) switchDim(dim === 'end' ? 'overworld' : 'end');
+    }
   }
   var lastTintOn = false;
   var nowS = 0;
@@ -2524,7 +3045,7 @@
 
   // ---------- 스폰 / 리스폰 ----------
   function respawn(keepView) {
-    var sp = (dim === 'nether') ? ARRIVE_NETHER : SPAWN;
+    var sp = (dim === 'nether') ? ARRIVE_NETHER : (dim === 'end' ? ARRIVE_END : SPAWN);
     p.x = sp.x; p.y = sp.y; p.z = sp.z;
     vy = 0; grounded = false; fallPeak = null;
     var guard = 0;
@@ -2545,12 +3066,14 @@
 
   function updateHotbarCounts() {
     var slots = document.querySelectorAll('#hotbar .slot');
+    var pg = HOTBAR_PAGES[page];
+    if (!pg) return;
     for (var i = 0; i < slots.length; i++) {
-      var b = BLOCK_BY_ID[HOTBAR[i]];
-      if (!b) continue;
+      var e = pg[i];
+      var n = (typeof e === 'number') ? (inv[e] || 0) : (items[e] || 0);
       var c = slots[i].querySelector('.cnt');
-      if (c) c.textContent = String(invCount(b.id));
-      slots[i].classList.toggle('empty', mode === 'survival' && invCount(b.id) <= 0);
+      if (c) c.textContent = String(n);
+      slots[i].classList.toggle('empty', mode === 'survival' && n <= 0);
     }
   }
 
@@ -2558,11 +3081,12 @@
     var el = $('hearts');
     if (!el) return;
     var out = '';
-    for (var i = 0; i < 5; i++) {
+    for (var i = 0; i < 10; i++) {
       var v = hp - i * 2;
-      out += (v >= 2) ? '❤️' : (v === 1 ? '💔' : '🤍');
+      out += '<span class="' + (v >= 2 ? '' : (v === 1 ? 'half' : 'off')) + '">' +
+        (v >= 2 ? '❤️' : (v === 1 ? '💔' : '🤍')) + '</span>';
     }
-    el.textContent = out;
+    el.innerHTML = out;
   }
 
   function damage(n, cause) {
@@ -2581,7 +3105,7 @@
       respawn(false);
       toast('💀 쓰러졌어요! 처음 자리로 돌아왔어요');
     } else {
-      toast('😣 ' + (cause === 'fall' ? '떨어져서 다쳤어요! ' : '') + '❤️ ' + Math.ceil(hp / 2) + '/5');
+      toast('😣 ' + (cause === 'fall' ? '떨어져서 다쳤어요! ' : (cause === 'hungry' ? '배가 고파요! 빵을 먹어요 ' : '')) + '❤️ ' + Math.ceil(hp / 2) + '/10');
     }
   }
 
@@ -2597,7 +3121,7 @@
     }
     var flyBtn = $('btnFly');
     if (flyBtn) flyBtn.style.display = (mode === 'creative') ? '' : 'none';
-    if (mode === 'survival') { hp = maxHp; renderHearts(); }
+    if (mode === 'survival') { hp = maxHp; hunger = maxHunger; renderHearts(); renderHunger(); }
     updateHotbarCounts();
     if (!silent) toast(mode === 'survival' ? '⚔️ 서바이벌 모드 · 블록을 부수어 모아요' : '🛠 크리에이티브 모드 · 블록 무한 + 비행');
   }
@@ -2621,11 +3145,14 @@
   var _skyEl = null;
   var DAY_SKY = ['#3f9fd8', '#6ec3ec', '#87ceeb', '#c6ecff', '#eaf9ff'];
   var NETHER_SKY = ['#1b0303', '#330706', '#4d0d09', '#66160c', '#7a1d10'];
+  var END_SKY = ['#08030f', '#120724', '#1d0b38', '#2a104c', '#3a1a5e'];
 
-  // 네모마을은 언제나 환한 낮, 네더만 붉은 하늘
+  // 네모마을은 언제나 환한 낮, 네더만 붉은 하늘, 엔드는 별빛 보라 하늘
   function applySky() {
     if (!_skyEl) _skyEl = $('sky');
     var grad;
+    document.body.classList.toggle('nether', dim === 'nether');
+    document.body.classList.toggle('end', dim === 'end');
     if (dim === 'nether') {
       grad = 'linear-gradient(180deg,' + NETHER_SKY[0] + ' 0%,' + NETHER_SKY[1] + ' 26%,' +
         NETHER_SKY[2] + ' 52%,' + NETHER_SKY[3] + ' 78%,' + NETHER_SKY[4] + ' 100%)';
@@ -2633,7 +3160,13 @@
       if (hemiLight) { hemiLight.color.setHex(0xff8a5c); hemiLight.groundColor.setHex(0x3a0806); hemiLight.intensity = 0.62; }
       if (sunLight) { sunLight.color.setHex(0xff7a44); sunLight.intensity = 0.52; sunLight.position.set(30, 44, -18); }
       if (ambLight) { ambLight.color.setHex(0xff5533); ambLight.intensity = 0.34; }
-      document.body.classList.add('nether');
+    } else if (dim === 'end') {
+      grad = 'linear-gradient(180deg,' + END_SKY[0] + ' 0%,' + END_SKY[1] + ' 26%,' +
+        END_SKY[2] + ' 52%,' + END_SKY[3] + ' 78%,' + END_SKY[4] + ' 100%)';
+      if (scene && scene.fog) { scene.fog.color.setHex(0x1a0b2e); scene.fog.near = 16; scene.fog.far = 84; }
+      if (hemiLight) { hemiLight.color.setHex(0xb28cff); hemiLight.groundColor.setHex(0x2a1240); hemiLight.intensity = 0.82; }
+      if (sunLight) { sunLight.color.setHex(0xc4a8ff); sunLight.intensity = 0.5; sunLight.position.set(-26, 52, 18); }
+      if (ambLight) { ambLight.color.setHex(0x8b5cf6); ambLight.intensity = 0.36; }
     } else {
       grad = 'linear-gradient(180deg,' + DAY_SKY[0] + ' 0%,' + DAY_SKY[1] + ' 26%,' +
         DAY_SKY[2] + ' 52%,' + DAY_SKY[3] + ' 78%,' + DAY_SKY[4] + ' 100%)';
@@ -2641,7 +3174,6 @@
       if (hemiLight) { hemiLight.color.setHex(0xe4f6ff); hemiLight.groundColor.setHex(0x8fb6c6); hemiLight.intensity = 0.95; }
       if (sunLight) { sunLight.color.setHex(0xfff8e6); sunLight.intensity = 0.85; sunLight.position.set(34, 60, 26); }
       if (ambLight) { ambLight.color.setHex(0xdff2ff); ambLight.intensity = 0.28; }
-      document.body.classList.remove('nether');
     }
     if (_skyEl) _skyEl.style.background = grad;
   }
@@ -2793,38 +3325,333 @@
   }
 
   // ============================================================
-  //  UI
+  //  아이템 · 허기 · 조합 · 저장 · HUD
+  // ============================================================
+  var ITEMS = {
+    stick:  { name: '막대기', emo: '🥢', kind: 'mat' },
+    coal:   { name: '석탄',   emo: '⚫', kind: 'mat' },
+    iron:   { name: '철',     emo: '⚙️', kind: 'mat' },
+    diamond:{ name: '다이아', emo: '💠', kind: 'mat' },
+    wheat:  { name: '밀',     emo: '🌾', kind: 'mat' },
+    bread:  { name: '빵',     emo: '🍞', kind: 'food', food: 6 },
+    apple:  { name: '사과',   emo: '🍎', kind: 'food', food: 4 },
+    pick_wood:  { name: '나무 곡괭이', emo: '⛏️', kind: 'tool', tool: 'pick', tier: 1 },
+    pick_stone: { name: '돌 곡괭이',   emo: '⛏️', kind: 'tool', tool: 'pick', tier: 2 },
+    pick_iron:  { name: '철 곡괭이',   emo: '⛏️', kind: 'tool', tool: 'pick', tier: 3 },
+    axe_wood:   { name: '나무 도끼',   emo: '🪓', kind: 'tool', tool: 'axe', tier: 1 },
+    axe_stone:  { name: '돌 도끼',     emo: '🪓', kind: 'tool', tool: 'axe', tier: 2 },
+    axe_iron:   { name: '철 도끼',     emo: '🪓', kind: 'tool', tool: 'axe', tier: 3 }
+  };
+  var items = {};
+
+  var HOTBAR_PAGES = [
+    [GRASS, DIRT, STONE, WOOD, PLANKS, GLASS, TORCH, FENCE, BED],
+    [SAND, BRICK, CRYSTAL, GLOWSTONE, OBSIDIAN, NETHERRACK, WATER, CLOUD, END_STONE],
+    ['pick_wood', 'pick_stone', 'pick_iron', 'axe_wood', 'axe_stone', 'axe_iron', 'stick', 'bread', 'apple']
+  ];
+  var PAGE_NAMES = ['기본 블록', '자연 블록', '도구 · 음식'];
+  var page = 0;
+  var slotSel = [0, 0, 0];
+
+  function entryOf(e) {
+    if (typeof e === 'number') {
+      var b = BLOCK_BY_ID[e];
+      return b ? { emo: b.emo, name: b.name, kind: 'block', block: b } : null;
+    }
+    var it = ITEMS[e];
+    return it ? { emo: it.emo, name: it.name, kind: it.kind, item: it, id: e } : null;
+  }
+  function selectedEntry() {
+    var pg = HOTBAR_PAGES[page];
+    return pg ? pg[slotSel[page]] : GRASS;
+  }
+  function countOf(mat) {
+    if (mode === 'creative') return 999;
+    return (typeof mat === 'number') ? (inv[mat] || 0) : (items[mat] || 0);
+  }
+  function addItem(id, n) {
+    items[id] = Math.max(0, (items[id] || 0) + n);
+    updateHotbarCounts();
+    if (!$('craft').classList.contains('hidden')) renderCraft();
+  }
+  function matName(m) {
+    if (typeof m === 'number') return (BLOCK_BY_ID[m] || { name: '?' }).name;
+    return (ITEMS[m] || { name: '?' }).name;
+  }
+
+  // ---------- 허기 ----------
+  var hunger = 20, maxHunger = 20, hungerTick = 0, starveTick = 0;
+
+  function renderHunger() {
+    var el = $('hunger');
+    if (!el) return;
+    var out = '';
+    for (var i = 0; i < 10; i++) {
+      out += '<span class="' + (hunger - i * 2 > 0 ? 'on' : 'off') + '">🍗</span>';
+    }
+    el.innerHTML = out;
+  }
+
+  function eat(id) {
+    var it = ITEMS[id];
+    if (!it || it.kind !== 'food') return false;
+    if (mode === 'creative') { toast('🍽️ 크리에이티브에서는 배가 부르지 않아요'); return true; }
+    if ((items[id] || 0) <= 0) { toast('가방에 ' + it.name + '이 없어요'); return false; }
+    if (hunger >= maxHunger) { toast('🍗 배가 불러요!'); return false; }
+    items[id] = Math.max(0, (items[id] || 0) - 1);
+    hunger = Math.min(maxHunger, hunger + it.food);
+    renderHunger();
+    updateHotbarCounts();
+    if (!$('craft').classList.contains('hidden')) renderCraft();
+    toast(it.emo + ' 냠냠! 허기가 ' + it.food + '칸 찼어요');
+    if (navigator.vibrate) { try { navigator.vibrate(12); } catch (e) {} }
+    return true;
+  }
+
+  // ---------- 조합 ----------
+  var RECIPES = [
+    { name: '판자', out: { block: PLANKS, n: 4 }, need: [[WOOD, 1]] },
+    { name: '막대기', out: { item: 'stick', n: 4 }, need: [[PLANKS, 2]] },
+    { name: '나무 곡괭이', out: { item: 'pick_wood', n: 1 }, need: [[PLANKS, 3], ['stick', 2]] },
+    { name: '돌 곡괭이', out: { item: 'pick_stone', n: 1 }, need: [[STONE, 3], ['stick', 2]] },
+    { name: '철 곡괭이', out: { item: 'pick_iron', n: 1 }, need: [['iron', 3], ['stick', 2]] },
+    { name: '나무 도끼', out: { item: 'axe_wood', n: 1 }, need: [[PLANKS, 3], ['stick', 2]] },
+    { name: '돌 도끼', out: { item: 'axe_stone', n: 1 }, need: [[STONE, 3], ['stick', 2]] },
+    { name: '철 도끼', out: { item: 'axe_iron', n: 1 }, need: [['iron', 3], ['stick', 2]] },
+    { name: '횃불 4개', out: { block: TORCH, n: 4 }, need: [['coal', 1], ['stick', 1]] },
+    { name: '유리 2개', out: { block: GLASS, n: 2 }, need: [[SAND, 2]] },
+    { name: '울타리 4개', out: { block: FENCE, n: 4 }, need: [[PLANKS, 4], ['stick', 2]] },
+    { name: '문', out: { block: DOOR, n: 1 }, need: [[PLANKS, 4]] },
+    { name: '침대', out: { block: BED, n: 1 }, need: [[PLANKS, 3], [LEAF, 3]] },
+    { name: '빵', out: { item: 'bread', n: 1 }, need: [['wheat', 3]] }
+  ];
+
+  function renderCraft() {
+    var list = $('craftList');
+    if (!list) return;
+    var names = [];
+    for (var id in inv) {
+      if (inv[id] > 0 && BLOCK_BY_ID[id]) names.push(BLOCK_BY_ID[id].emo + BLOCK_BY_ID[id].name + ' ' + inv[id]);
+    }
+    for (var iid in items) {
+      if (items[iid] > 0 && ITEMS[iid]) names.push(ITEMS[iid].emo + ITEMS[iid].name + ' ' + items[iid]);
+    }
+    var invEl = $('craftInv');
+    if (invEl) {
+      invEl.innerHTML = '<b>가방</b> · ' + (names.length ? names.join(' · ') :
+        (mode === 'creative' ? '크리에이티브라 재료가 무한이에요 ✨' : '아직 모은 재료가 없어요. 블록을 부수어 보세요!'));
+    }
+    var html = '';
+    for (var r = 0; r < RECIPES.length; r++) {
+      var rc = RECIPES[r], ok = true, needTxt = [];
+      for (var k = 0; k < rc.need.length; k++) {
+        var m = rc.need[k][0], n = rc.need[k][1];
+        var have = countOf(m);
+        if (have < n) ok = false;
+        needTxt.push(matName(m) + ' ' + n + (have < n ? ' (부족)' : ''));
+      }
+      var oe = rc.out.block ? BLOCK_BY_ID[rc.out.block] : ITEMS[rc.out.item];
+      html += '<div class="recipe' + (ok ? '' : ' locked') + '">' +
+        '<span class="ric">' + oe.emo + '</span>' +
+        '<span class="rinfo"><span class="rname">' + rc.name + (rc.out.n > 1 ? ' ×' + rc.out.n : '') + '</span>' +
+        '<span class="rneed">' + needTxt.join(', ') + '</span></span>' +
+        '<button class="rmake" data-r="' + r + '">만들기</button></div>';
+    }
+    list.innerHTML = html;
+  }
+
+  function craftByIndex(i) {
+    var rc = RECIPES[i];
+    if (!rc) return false;
+    if (mode !== 'creative') {
+      for (var k = 0; k < rc.need.length; k++) {
+        if (countOf(rc.need[k][0]) < rc.need[k][1]) { toast('재료가 부족해요'); return false; }
+      }
+      for (var k2 = 0; k2 < rc.need.length; k2++) {
+        var m = rc.need[k2][0], n = rc.need[k2][1];
+        if (typeof m === 'number') inv[m] = Math.max(0, (inv[m] || 0) - n);
+        else items[m] = Math.max(0, (items[m] || 0) - n);
+      }
+    }
+    if (rc.out.block) inv[rc.out.block] = (inv[rc.out.block] || 0) + rc.out.n;
+    else addItem(rc.out.item, rc.out.n);
+    updateHotbarCounts();
+    renderCraft();
+    heldSwing = 1;
+    toast('🔨 ' + rc.name + ' 만들었어요!');
+    return true;
+  }
+
+  function openCraft(on) {
+    show($('craft'), on !== false);
+    if (on !== false) {
+      renderCraft();
+      try { if (document.pointerLockElement) document.exitPointerLock(); } catch (e) {}
+    }
+  }
+
+  // ---------- 도구 속도 ----------
+  function heldTool() {
+    var e = selectedEntry();
+    if (typeof e !== 'string') return null;
+    var it = ITEMS[e];
+    return (it && it.kind === 'tool') ? it : null;
+  }
+  function toolMatches(tool, type) {
+    if (!tool) return false;
+    if (tool.tool === 'pick') {
+      return type === STONE || type === BRICK || type === COAL_ORE || type === IRON_ORE ||
+        type === DIAMOND_ORE || type === OBSIDIAN || type === GLASS || type === END_STONE || type === END_FRAME;
+    }
+    if (tool.tool === 'axe') {
+      return type === WOOD || type === PLANKS || type === FENCE || type === BED || type === DOOR;
+    }
+    return false;
+  }
+  function blockHardness(type) {
+    if (type === OBSIDIAN) return 1.1;
+    if (type === END_FRAME) return 0.9;
+    if (type === STONE || type === BRICK || type === COAL_ORE || type === IRON_ORE ||
+      type === DIAMOND_ORE || type === END_STONE) return 0.5;
+    if (type === WOOD || type === PLANKS || type === FENCE || type === BED || type === DOOR) return 0.34;
+    return 0.22;
+  }
+  function breakDelay(type) {
+    if (mode !== 'survival') return 0.18;
+    var h = blockHardness(type);
+    var t = heldTool();
+    if (t && toolMatches(t, type)) return Math.max(0.1, h * 0.3);
+    if (t) return h * 0.85;
+    return h;
+  }
+
+  // ---------- 저장 / 불러오기 ----------
+  var SAVE_KEY = 'nemomaeul_save_v1';
+  var worldSeed = 1;
+  var edits = { overworld: {}, nether: {}, end: {} };
+  var loadedHp = null, loadedHunger = null, loadedMode = null;
+
+  function recordEdit(x, y, z, type) {
+    if (!edits[dim]) edits[dim] = {};
+    edits[dim][K(x, y, z)] = type | 0;
+  }
+
+  function saveGame(manual) {
+    if (!started) return false;
+    try {
+      var data = {
+        v: 1, seed: worldSeed, dim: dim,
+        player: { x: p.x, y: p.y, z: p.z, yaw: yaw, pitch: pitch },
+        inv: inv, items: items, mode: mode, hp: hp, hunger: hunger,
+        edits: edits,
+        doors: doors.map(function (d) { return { x: d.x, y: d.y, z: d.z, swing: d.swing, open: d.open }; }),
+        ts: Date.now()
+      };
+      localStorage.setItem(SAVE_KEY, JSON.stringify(data));
+      if (manual) toast('💾 저장했어요! 다음에도 이어서 놀 수 있어요');
+      return true;
+    } catch (e) {
+      if (manual) toast('저장 공간이 부족해 저장하지 못했어요');
+      return false;
+    }
+  }
+
+  function loadGame() {
+    var raw = null;
+    try { raw = localStorage.getItem(SAVE_KEY); } catch (e) { return false; }
+    if (!raw) return false;
+    var d;
+    try { d = JSON.parse(raw); } catch (e) { return false; }
+    if (!d || !d.seed) return false;
+
+    worldSeed = d.seed;
+    buildAll(worldSeed);
+    edits = { overworld: {}, nether: {}, end: {} };
+    if (d.edits) {
+      for (var dn in edits) {
+        var src = d.edits[dn];
+        if (!src) continue;
+        for (var k in src) {
+          var t = src[k];
+          if (t === 0) worlds[dn].delete(k);
+          else worlds[dn].set(k, t);
+          edits[dn][k] = t;
+        }
+      }
+    }
+    dim = (d.dim === 'nether' || d.dim === 'end') ? d.dim : 'overworld';
+    world = worlds[dim];
+    inv = d.inv || {};
+    items = d.items || {};
+    if (d.player) {
+      p.x = +d.player.x || 0; p.y = +d.player.y || 12; p.z = +d.player.z || 0;
+      yaw = +d.player.yaw || 0;
+      pitch = (typeof d.player.pitch === 'number') ? d.player.pitch : -0.2;
+    }
+    clearDoors();
+    if (d.doors) {
+      for (var i = 0; i < d.doors.length; i++) {
+        var dd = d.doors[i];
+        var nd = addDoor(dd.x, dd.y, dd.z, dd.swing || 1);
+        if (nd && dd.open) setDoor(nd, true);
+      }
+    }
+    loadedHp = (typeof d.hp === 'number') ? d.hp : null;
+    loadedHunger = (typeof d.hunger === 'number') ? d.hunger : null;
+    loadedMode = (d.mode === 'survival') ? 'survival' : 'creative';
+    return true;
+  }
+
+  function clearSave(silent) {
+    try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
+    if (!silent) toast('🧹 저장을 지웠어요');
+  }
+
+  // ---------- UI
   // ============================================================
   var isTouchUI = false;
 
   function buildHotbar() {
     var bar = $('hotbar');
+    if (!bar) return;
     bar.innerHTML = '';
-    HOTBAR.forEach(function (id, i) {
-      var b = BLOCK_BY_ID[id];
-      if (!b) return;
+    var pg = HOTBAR_PAGES[page];
+    for (var i = 0; i < pg.length; i++) {
+      var e = entryOf(pg[i]);
+      if (!e) continue;
       var el = document.createElement('button');
-      el.className = 'slot' + (i === selected ? ' on' : '');
+      el.className = 'slot' + (i === slotSel[page] ? ' on' : '');
       el.type = 'button';
-      el.setAttribute('aria-label', b.name);
-      el.innerHTML = '<span class="emo">' + b.emo + '</span><span class="nm">' + b.name + '</span><span class="cnt">0</span>';
-      el.addEventListener('click', function (e) {
-        e.preventDefault();
-        selectSlot(i);
-      });
+      el.setAttribute('aria-label', e.name);
+      el.title = e.name;
+      el.innerHTML = '<span class="emo">' + e.emo + '</span><span class="cnt">0</span>';
+      el.addEventListener('click', (function (n) {
+        return function (ev) { ev.preventDefault(); selectSlot(n); };
+      })(i));
       bar.appendChild(el);
-    });
+    }
+    var tag = $('pageTag');
+    if (tag) tag.textContent = (page + 1) + '/3';
+    updateHotbarCounts();
   }
 
   function selectSlot(i) {
-    if (i < 0 || i >= HOTBAR.length) return;
-    selected = i;
+    var pg = HOTBAR_PAGES[page];
+    if (!pg || i < 0 || i >= pg.length) return;
+    slotSel[page] = i;
     var slots = document.querySelectorAll('#hotbar .slot');
     for (var k = 0; k < slots.length; k++) slots[k].classList.toggle('on', k === i);
-    var b = BLOCK_BY_ID[HOTBAR[i]] || BLOCKS[0];
-    updateHeldBlock();
-    toast(b.emo + ' ' + b.name);
-    if (navigator.vibrate) { try { navigator.vibrate(8); } catch (e) {} }
+    refreshHeld();
+    var e = entryOf(pg[i]);
+    if (e) toast(e.emo + ' ' + e.name);
+    if (navigator.vibrate) { try { navigator.vibrate(8); } catch (err) {} }
+  }
+
+  function setPage(dir) {
+    page = (page + dir + HOTBAR_PAGES.length) % HOTBAR_PAGES.length;
+    buildHotbar();
+    refreshHeld();
+    toast('📦 ' + PAGE_NAMES[page]);
   }
 
   function setTouchUI(on) {
@@ -2839,6 +3666,24 @@
     // 모드 / 비행
     $('btnMode').addEventListener('click', function () { setMode(mode === 'creative' ? 'survival' : 'creative'); });
     $('btnFly').addEventListener('click', function () { setFlying(!flying); });
+    $('btnCraft').addEventListener('click', function () { openCraft(true); });
+    $('btnSave').addEventListener('click', function () { saveGame(true); });
+    $('pagePrev').addEventListener('click', function () { setPage(-1); });
+    $('pageNext').addEventListener('click', function () { setPage(1); });
+    $('craftClose').addEventListener('click', function () { openCraft(false); });
+    $('craft').addEventListener('click', function (e) { if (e.target === $('craft')) openCraft(false); });
+    $('craftList').addEventListener('click', function (e) {
+      var btn = e.target && e.target.closest ? e.target.closest('.rmake') : null;
+      if (!btn) return;
+      e.preventDefault();
+      craftByIndex(parseInt(btn.getAttribute('data-r'), 10));
+    });
+    $('btnWipe').addEventListener('click', function () {
+      show($('help'), false);
+      clearSave(true);
+      newWorld();
+      toast('🧹 저장을 지우고 새 마을을 만들었어요');
+    });
 
     // 이용권 코드
     $('btnTicket').addEventListener('click', function () {
@@ -3039,9 +3884,10 @@
       if (e.code === 'KeyF') setFlying(!flying);
       if (e.code.indexOf('Digit') === 0) {
         var n = parseInt(e.code.slice(5), 10);
-        if (n >= 1 && n <= HOTBAR.length) selectSlot(n - 1);
+        if (n >= 1 && n <= 9) selectSlot(n - 1);
       }
-      if (e.code === 'Escape') show($('help'), false);
+      if (e.code === 'KeyC') openCraft($('craft').classList.contains('hidden'));
+      if (e.code === 'Escape') { show($('help'), false); openCraft(false); }
       if (e.code === 'KeyH') show($('help'), !$('help').classList.contains('hidden'));
     });
     window.addEventListener('keyup', function (e) { keys[e.code] = false; });
@@ -3061,12 +3907,13 @@
   // ============================================================
   function newWorld(seed) {
     var s = (typeof seed === 'number') ? seed : Math.floor(Math.random() * 1e9);
+    worldSeed = s;
     if (flying) setFlying(false, true);
     clearParticles();
     buildAll(s);
     dim = 'overworld';
     world = worlds.overworld;
-    dimPos = { overworld: null, nether: null };
+    dimPos = { overworld: null, nether: null, end: null };
     portalLock = 0;
     dirty = true;
     rebuildWorld();
@@ -3076,11 +3923,18 @@
     applySky();
     changes = 0;
     inv = {};
+    items = {};
+    edits = { overworld: {}, nether: {}, end: {} };
     hp = maxHp;
+    hunger = maxHunger;
+    hungerTick = 0; starveTick = 0;
     fallPeak = null;
+    clearSave(true);
     respawn(false);
     renderHearts();
+    renderHunger();
     updateHotbarCounts();
+    refreshHeld();
     toast('새 네모마을이 만들어졌어요! 🌤️');
   }
 
@@ -3123,18 +3977,37 @@
     window.addEventListener('resize', onResize);
     window.addEventListener('orientationchange', function () { setTimeout(onResize, 250); });
 
-    buildAll(Math.floor(Math.random() * 1e9));
-    dim = 'overworld';
-    world = worlds.overworld;
+    var loaded = false;
+    try { loaded = loadGame(); }
+    catch (err) { window.__errors.push('load: ' + (err && err.message ? err.message : err)); loaded = false; }
+    if (!loaded) {
+      worldSeed = Math.floor(Math.random() * 1e9);
+      buildAll(worldSeed);
+      dim = 'overworld';
+      world = worlds.overworld;
+    }
     rebuildWorld();
     spawnVillagers();
     spawnAnimals();
     buildHand();
     buildPortalLights();
     updateVisibility();
-    respawn(false);
+    if (!loaded) {
+      respawn(false);
+    } else if (!fits(p.x, p.y, p.z)) {
+      var gy = groundY(p.x, p.z, p.y + 3);
+      if (gy > -50) p.y = gy;
+    }
     camera.position.set(p.x, p.y + EYE, p.z);
-    setMode('creative', true);
+    setMode(loadedMode || 'creative', true);
+    if (loaded) {
+      if (loadedHp !== null) hp = loadedHp;
+      if (loadedHunger !== null) hunger = loadedHunger;
+    }
+    renderHearts();
+    renderHunger();
+    updateHotbarCounts();
+    refreshHeld();
     applySky();
     ticketRestore();
 
@@ -3148,6 +4021,10 @@
     }
 
     requestAnimationFrame(loop);
+
+    // 자동 저장 (15초마다 + 화면을 떠날 때)
+    setInterval(function () { if (started && !gateLocked) saveGame(false); }, 15000);
+    window.addEventListener('pagehide', function () { if (started) saveGame(false); });
 
     // 디버그 / 검증용
     window.__game = {
@@ -3174,7 +4051,7 @@
           player: { x: +p.x.toFixed(2), y: +p.y.toFixed(2), z: +p.z.toFixed(2) },
           grounded: grounded,
           target: currentTarget ? { x: currentTarget.x, y: currentTarget.y, z: currentTarget.z } : null,
-          selected: (BLOCK_BY_ID[HOTBAR[selected]] || BLOCKS[0]).name,
+          selected: (entryOf(selectedEntry()) || { name: '?' }).name,
           touchUI: isTouchUI,
           mode: mode,
           flying: flying,
@@ -3236,6 +4113,25 @@
         heldGroup.visible = !!on;
       },
       ticketCheck: ticketCheck,
+      craft: craftByIndex,
+      recipes: function () { return RECIPES.map(function (r) { return r.name; }); },
+      give: function (id, n) { if (typeof id === 'number') addInv(id, n || 1); else addItem(id, n || 1); },
+      getHunger: function () { return hunger; },
+      setHunger: function (v) { hunger = v; renderHunger(); },
+      getItems: function () { return items; },
+      getPage: function () { return page; },
+      setPage: function (n) { page = n; buildHotbar(); refreshHeld(); },
+      slotNames: function () {
+        return HOTBAR_PAGES[page].map(function (e) { var d = entryOf(e); return d ? d.name : null; });
+      },
+      save: function () { return saveGame(true); },
+      wipeSave: function () { clearSave(); },
+      hasSave: function () { try { return !!localStorage.getItem(SAVE_KEY); } catch (e) { return false; } },
+      endInfo: function () {
+        var n = 0;
+        worlds.end.forEach(function (t) { if (t === END_PORTAL) n++; });
+        return { ruin: END_RUIN, arrive: ARRIVE_END, blocks: worlds.end.size, dim: dim, portals: n };
+      },
       ticketSubmit: ticketSubmit,
       gateState: function () { return { locked: gateLocked, left: Math.max(0, ticketEnd - Date.now()), helpOver: !$('help').classList.contains('hidden'), gateOver: !$('gate').classList.contains('hidden') }; },
       gateSubmitCode: function (c) { var gi = $('gateInput'); if (gi) gi.value = String(c || ''); gateSubmit(); return { locked: gateLocked, left: Math.max(0, ticketEnd - Date.now()), gateOver: !$('gate').classList.contains('hidden') }; },
