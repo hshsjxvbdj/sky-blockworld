@@ -355,7 +355,7 @@
           <li>화면을 클릭하면 마우스가 잠겨요 (ESC 풀기)</li>
           <li>마우스로 시점, 왼쪽 클릭 부수기</li>
           <li>오른쪽 클릭 놓기</li>
-          <li>1~8 키로 블록 선택</li>
+          <li>1~9 키로 블록 선택</li>
           <li>스페이스 두 번 → 날기, F 비행 켜기/끄기 (Shift 내려가기)</li>
         </ul>
       </div>
@@ -1080,6 +1080,8 @@
   function updateVillagers(dt, tNow) {
     if (!villagers.length) return;
     if (!_av) _av = new THREE.Vector3();
+    var helpEl = $('help');
+    var helpOpen = !!(helpEl && !helpEl.classList.contains('hidden'));
     for (var i = 0; i < villagers.length; i++) {
       var v = villagers[i], g = v.group, parts = g.userData.parts;
       var dx = v.tx - g.position.x, dz = v.tz - g.position.z;
@@ -1136,7 +1138,7 @@
           if (v.aimT > 0.4) greet = true;
         } else v.aimT = 0;
       }
-      if (v.cool <= 0 && greet) {
+      if (!helpOpen && v.cool <= 0 && greet) {
         v.cool = 10;
         toast('🧑‍🌾 ' + VILLAGER_LINES[villagerLineIdx++ % VILLAGER_LINES.length]);
       }
