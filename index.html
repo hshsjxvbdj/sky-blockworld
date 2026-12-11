@@ -569,13 +569,14 @@
   <div class="gate-card">
     <div class="gate-ticket">🎟️</div>
     <h1>🎟️ 네모마을 입장하기</h1>
-    <p class="gate-lead">스머프 영어 퀘스트에서 받은 이용권 코드를 입력하면 이용할 수 있어요!</p>
+    <p class="gate-lead">스머프 영어 퀴즈에서 받은 이용권 코드를 입력하면 이용할 수 있어요!</p>
     <div class="gate-lock">🔒 이용권 코드가 있어야 문이 열려요</div>
-    <input id="gateInput" class="ticket-input" type="text" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="MC-20-ABCD-EFGH" maxlength="20">
+    <p class="tiny" id="gateToday" style="margin:0 0 10px"></p>
+    <input id="gateInput" class="ticket-input" type="text" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="MC-20-261211-K7P2-8A1F" maxlength="24">
     <p class="tiny" id="gateMsg" style="min-height:18px;margin:8px 0 0"></p>
     <button class="cta" id="gateGo">이용권으로 입장하기</button>
     <a class="gate-link" href="https://roblox-smurf-quest.pages.dev/" target="_blank" rel="noopener">🎓 영어 퀘스트에서 코드 받으러 가기</a>
-    <p class="tiny">코드 1장은 한 번만 쓸 수 있어요. 남은 시간이 끝나면 다시 잠겨요.</p>
+    <p class="tiny">코드 1장은 한 번만, 하루 2장(서우 1·서아 1)까지 등록할 수 있어요. 발급한 날과 다음 날 23:59까지만 쓸 수 있고, 남은 시간이 끝나면 다시 잠겨요.</p>
   </div>
 </div>
 
@@ -583,13 +584,13 @@
   <div class="card" style="max-width:360px">
     <h1 style="font-size:20px">🎟️ 이용권 코드</h1>
     <p class="sub" style="margin-top:6px">영어 퀘스트에서 받은 코드를 넣으면 놀이 시간이 켜져요.</p>
-    <input id="ticketInput" class="ticket-input" type="text" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="MC-20-ABCD-EFGH" maxlength="20">
+    <input id="ticketInput" class="ticket-input" type="text" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="MC-20-261211-K7P2-8A1F" maxlength="24">
     <p class="tiny" id="ticketMsg" style="min-height:17px;margin:10px 0 0"></p>
     <div class="row2" style="margin-top:10px">
       <button class="ghost" id="ticketClose">닫기</button>
       <button class="primary" id="ticketGo">확인</button>
     </div>
-    <p class="tiny">이용권 시간은 남은 시간에 더해져요 😊</p>
+    <p class="tiny">이용권 시간은 남은 시간에 더해져요 😊 · 하루 2장(서우 1·서아 1)까지</p>
   </div>
 </div>
 
@@ -3187,13 +3188,44 @@
   // ============================================================
   var TICKET_USED_KEY = 'nemomaeul_ticket_used_v1';
   var TICKET_END_KEY = 'nemomaeul_ticket_end_v1';
+  var TICKET_DAY_KEY = 'nemomaeul_ticket_day_v1';
+  var TICKET_SALT = 'BLOCKCRAFT_2026_KIDS';
   var TICKET_MINS = [5, 10, 15, 20, 25, 30, 45, 60];
+  var TICKET_MAX_PER_DAY = 2;               // KST 하루 최대 2번 (서우 1회 + 서아 1회)
+  var TICKET_KST_MS = 9 * 60 * 60 * 1000;   // 기기 시간대와 상관없이 한국 날짜로 계산
   var ticketEnd = 0, ticketTick = 0;
   var gateLocked = true;
   var helpShownOnce = false;
 
-  function ticketHash(minutes, rand4) {
-    var input = String(minutes) + ':' + String(rand4).toUpperCase() + ':' + 'BLOCKCRAFT_2026_KIDS';
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+  function ticketKstDate(ms) { return new Date((ms == null ? Date.now() : ms) + TICKET_KST_MS); }
+  function ticketKstYmd(ms) {
+    var t = ticketKstDate(ms);
+    return String(t.getUTCFullYear()).slice(-2) + pad2(t.getUTCMonth() + 1) + pad2(t.getUTCDate());
+  }
+  function ticketTodayKey(ms) {
+    var t = ticketKstDate(ms);
+    return t.getUTCFullYear() + '-' + pad2(t.getUTCMonth() + 1) + '-' + pad2(t.getUTCDate());
+  }
+  // YYMMDD → 1970-01-01 부터의 일 수. 형식·날짜가 틀리면 null.
+  function ticketYmdDay(ymd) {
+    var s = String(ymd == null ? '' : ymd);
+    if (!/^\d{6}$/.test(s)) return null;
+    var yy = parseInt(s.slice(0, 2), 10), mm = parseInt(s.slice(2, 4), 10), dd = parseInt(s.slice(4, 6), 10);
+    var dt = new Date(Date.UTC(2000 + yy, mm - 1, dd));
+    if (dt.getUTCFullYear() !== 2000 + yy || dt.getUTCMonth() !== mm - 1 || dt.getUTCDate() !== dd) return null;
+    return Math.floor(dt.getTime() / 86400000);
+  }
+  // 0 = 발급 당일, 1 = 다음 날, 2 이상 = 만료, 음수 = 미래 날짜
+  function ticketDayAge(ymd) {
+    var n = ticketYmdDay(ymd), t = ticketYmdDay(ticketKstYmd());
+    if (n === null || t === null) return null;
+    return t - n;
+  }
+
+  // 영어 퀴즈 앱·블록크래프트 guard.js와 똑같은 FNV-1a 체크섬
+  function ticketHash(minutes, ymd, rand4) {
+    var input = String(minutes) + ':' + String(ymd) + ':' + String(rand4).toUpperCase() + ':' + TICKET_SALT;
     var h = 0x811c9dc5;
     for (var i = 0; i < input.length; i++) {
       h ^= input.charCodeAt(i);
@@ -3201,6 +3233,26 @@
     }
     return ((h >>> 0).toString(36).toUpperCase() + '0000').slice(0, 4);
   }
+
+  // 대시를 빼고 입력해도 받아 준다 (예: MC20261211K7P28A1F)
+  function ticketNormalize(raw) {
+    var s = String(raw == null ? '' : raw)
+      .replace(/[\u200B-\u200D\uFEFF]/g, '').trim().toUpperCase()
+      .replace(/[–—−‐]/g, '-').replace(/\s+/g, '');
+    if (s.indexOf('-') === -1) {
+      var mn = s.match(/^MC(\d{1,2})(\d{6})([A-Z0-9]{4})([A-Z0-9]{4})$/);
+      if (mn) s = 'MC-' + mn[1] + '-' + mn[2] + '-' + mn[3] + '-' + mn[4];
+      else {
+        var mo = s.match(/^MC(\d{1,3})([A-Z0-9]{4})([A-Z0-9]{4})$/);
+        if (mo) s = 'MC-' + mo[1] + '-' + mo[2] + '-' + mo[3];
+      }
+    }
+    return s;
+  }
+
+  var TICKET_LEGACY_RE = /^MC-(\d{1,3})-([A-Z0-9]{4})-([A-Z0-9]{4})$/;              // 발급일 없는 예전 코드
+  var TICKET_NEW_RE = /^MC-(\d{1,3})-(\d{6})-([A-Z0-9]{4})-([A-Z0-9]{4})$/;         // MC-분-YYMMDD-랜덤4-체크섬4
+  var TICKET_FORMAT_HINT = '코드 모양을 확인해 주세요 (예: MC-20-261211-K7P2-8A1F)';
 
   function ticketUsedList() {
     try { return JSON.parse(localStorage.getItem(TICKET_USED_KEY) || '[]') || []; } catch (e) { return []; }
@@ -3215,19 +3267,70 @@
     } catch (e) {}
   }
 
+  // KST 오늘 등록한 이용권 장수 (날짜가 바뀌면 0부터)
+  function ticketDayState() {
+    try {
+      var o = JSON.parse(localStorage.getItem(TICKET_DAY_KEY) || 'null');
+      if (!o || typeof o !== 'object') return { day: '', count: 0 };
+      return { day: typeof o.day === 'string' ? o.day : '', count: Math.max(0, parseInt(o.count, 10) || 0) };
+    } catch (e) { return { day: '', count: 0 }; }
+  }
+  function ticketCountToday() {
+    var st = ticketDayState();
+    return st.day === ticketTodayKey() ? st.count : 0;
+  }
+  function ticketBumpToday() {
+    var k = ticketTodayKey(), st = ticketDayState();
+    if (st.day !== k) st = { day: k, count: 0 };
+    st.count += 1;
+    try { localStorage.setItem(TICKET_DAY_KEY, JSON.stringify(st)); } catch (e) {}
+  }
+  function ticketLimitText() {
+    return '오늘 이용권 등록 횟수(하루 2회: 서우 1회·서아 1회)를 모두 사용했어요!';
+  }
+  function ticketTodayText() { return '오늘 등록 ' + ticketCountToday() + '/' + TICKET_MAX_PER_DAY + '회'; }
+
+  function ticketParse(raw) {
+    var code = ticketNormalize(raw);
+    if (!code) return { ok: false, reason: 'empty', msg: '이용권 코드를 입력해 주세요' };
+    if (TICKET_LEGACY_RE.test(code)) {
+      return { ok: false, reason: 'legacy', msg: '예전 이용권이에요(유효기간 없음). 영어 퀴즈에서 새 코드를 받아 주세요!' };
+    }
+    var m = code.match(TICKET_NEW_RE);
+    if (!m) return { ok: false, reason: 'format', msg: TICKET_FORMAT_HINT };
+    var mins = parseInt(m[1], 10);
+    if (TICKET_MINS.indexOf(mins) === -1) return { ok: false, reason: 'minutes', msg: '이용권 시간이 올바르지 않아요' };
+    var ymd = m[2], rand = m[3], hash = m[4];
+    if (ticketYmdDay(ymd) === null) return { ok: false, reason: 'format', msg: TICKET_FORMAT_HINT };
+    if (ticketHash(mins, ymd, rand) !== hash) {
+      return { ok: false, reason: 'checksum', msg: '코드가 맞지 않아요. 한 글자씩 다시 확인해 주세요' };
+    }
+    var age = ticketDayAge(ymd);
+    if (age === null || age < 0) {
+      return { ok: false, reason: 'notyet', msg: '아직 쓸 수 없는 코드예요. 발급일을 확인해 주세요' };
+    }
+    if (age > 1) {
+      return { ok: false, reason: 'expired', msg: '이용권 유효기간이 지났어요. 발급한 날과 다음 날 23:59까지만 쓸 수 있어요' };
+    }
+    return { ok: true, code: code, minutes: mins, ymd: ymd };
+  }
+
   function ticketCheck(raw) {
-    var code = String(raw || '').toUpperCase().replace(/[\s]/g, '');
-    var m = code.match(/^MC-(\d{1,2})-([A-Z0-9]{4})-([A-Z0-9]{4})$/);
-    if (!m) return { ok: false, msg: '코드 모양을 확인해 주세요' };
-    var mins = parseInt(m[1], 10), rand = m[2], hash = m[3];
-    if (TICKET_MINS.indexOf(mins) === -1) return { ok: false, msg: '코드를 확인해 주세요' };
-    if (ticketHash(mins, rand) !== hash) return { ok: false, msg: '코드가 맞지 않아요' };
-    if (ticketUsedList().indexOf(code) !== -1) return { ok: false, msg: '이미 사용한 코드예요' };
-    return { ok: true, code: code, minutes: mins };
+    var p = ticketParse(raw);
+    if (!p.ok) return p;
+    if (ticketUsedList().indexOf(p.code) !== -1) {
+      return { ok: false, reason: 'used', msg: '이미 사용한 코드예요. 새 코드를 받아 주세요!' };
+    }
+    if (ticketCountToday() >= TICKET_MAX_PER_DAY) {
+      return { ok: false, reason: 'dailyLimit', msg: ticketLimitText() };
+    }
+    return { ok: true, code: p.code, minutes: p.minutes };
   }
 
   function updateTicketUI() {
     var bar = $('ticketBar'), left = $('ticketLeft');
+    var gt = $('gateToday'), gateEl = $('gate');
+    if (gt && gateEl && !gateEl.classList.contains('hidden')) gt.textContent = '🎟️ ' + ticketTodayText();
     if (!bar || !left) return;
     var ms = ticketEnd - Date.now();
     if (ms <= 0) {
@@ -3262,6 +3365,8 @@
     }
     var gi = $('gateInput');
     if (gi) gi.value = '';
+    var gt = $('gateToday');
+    if (gt) gt.textContent = '🎟️ ' + ticketTodayText();
     show($('ticket'), false);
     show($('help'), false);
     show($('confirm'), false);
@@ -3289,9 +3394,10 @@
       return;
     }
     ticketMarkUsed(res.code);
+    ticketBumpToday();
     ticketStart(res.minutes);
     gateHide();
-    toast('🎟️ ' + res.minutes + '분 이용권이 켜졌어요!');
+    toast('🎟️ ' + res.minutes + '분 이용권이 켜졌어요! (' + ticketTodayText() + ')');
     if (!helpShownOnce) { helpShownOnce = true; show($('help'), true); }
   }
 
@@ -3312,9 +3418,10 @@
       return;
     }
     ticketMarkUsed(res.code);
+    ticketBumpToday();
     ticketStart(res.minutes);
     if (gateLocked) { gateHide(); }
-    if (msg) { msg.textContent = '✅ ' + res.minutes + '분 이용권이 켜졌어요!'; msg.style.color = '#15803d'; }
+    if (msg) { msg.textContent = '✅ ' + res.minutes + '분 이용권이 켜졌어요! (' + ticketTodayText() + ')'; msg.style.color = '#15803d'; }
     if (input) input.value = '';
     toast('🎟️ ' + res.minutes + '분 놀이 시간 시작!');
     setTimeout(function () { show($('ticket'), false); }, 1100);
@@ -4014,6 +4121,9 @@
     refreshHeld();
     applySky();
     ticketRestore();
+    // 남은 시간이 끝나는 즉시 다시 잠금 화면으로 돌아가도록 250ms 마다 확인
+    setInterval(updateTicketUI, 250);
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) updateTicketUI(); });
 
     show($('loading'), false);
     if (ticketEnd > Date.now()) {
